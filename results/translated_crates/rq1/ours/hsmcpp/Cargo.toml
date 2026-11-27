@@ -1,0 +1,22 @@
+[package]
+name = "hsmcpp"
+version = "0.1.0"
+edition = "2021"
+
+autobins = false
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+logging_nice = []
+logging_strict = []
+logging_strict_verbose = []
+logging_debug_off = []
+logging_off = []
+arduino = []
+safe_structure = []
+hsmbuild_debugging = []
+freertos = []
+
+[dependencies]

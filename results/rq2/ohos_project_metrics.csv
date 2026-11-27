@@ -1,0 +1,6 @@
+module,crate_dir,compiled,cargo_check_returncode,tests_total,tests_passed,test_pass_rate,unsafe_total_lines,total_lines,code_lines,unsafe_total_ratio
+wmserver,results/translated_crates/rq2/ours/wmserver,True,0,12,10,0.8333333333333334,72,12078,10076,0.005961
+deviceprofile_core,results/translated_crates/rq2/ours/deviceprofile_core,True,0,15,15,1.0,132,13437,10647,0.009824
+graphics_effect,results/translated_crates/rq2/ours/graphics_effect,True,0,37,37,1.0,27,12597,8627,0.002143
+notification_ans_service,results/translated_crates/rq2/ours/notification_ans_service,True,0,4,4,1.0,73,7229,5882,0.010098
+relational_rdb,results/translated_crates/rq2/ours/relational_rdb,True,0,32,18,0.5625,264,7700,6371,0.034286

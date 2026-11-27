@@ -1,0 +1,23 @@
+[package]
+name = "HFSM2"
+version = "0.1.0"
+edition = "2021"
+
+autobins = false
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = ["typeindex"]
+typeindex = []
+assert = []
+plans = []
+structure_report = []
+serialization = []
+log_interface = []
+verbose_debug_log = []
+transition_history = []
+utility_theory = []
+debug_state_type = []
+

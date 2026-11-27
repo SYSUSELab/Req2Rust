@@ -1,0 +1,212 @@
+{
+  "paper": {
+    "title": "Req2Rust: A Requirements-Guided Agent Harness for Project-Level C++-to-Rust Migration",
+    "source": "Req2Rust paper artifact tables"
+  },
+  "rq1": {
+    "projects": [
+      {
+        "project": "bitsery",
+        "files": 106,
+        "code_lines": 13552,
+        "tests_total": 30,
+        "ours_tests_passed": 28,
+        "claudecode_tests_passed": 25,
+        "ours_compilable": true,
+        "claudecode_compilable": true,
+        "cpp2rust_scoreable": false,
+        "ours_unsafe_rate_percent": 1.93,
+        "claudecode_unsafe_rate_percent": 2.67
+      },
+      {
+        "project": "paho.mqtt.cpp",
+        "files": 94,
+        "code_lines": 13253,
+        "tests_total": 30,
+        "ours_tests_passed": 30,
+        "claudecode_tests_passed": 1,
+        "ours_compilable": true,
+        "claudecode_compilable": true,
+        "cpp2rust_scoreable": false,
+        "ours_unsafe_rate_percent": 6.83,
+        "claudecode_unsafe_rate_percent": 0.0
+      },
+      {
+        "project": "uriparser",
+        "files": 68,
+        "code_lines": 12641,
+        "tests_total": 30,
+        "ours_tests_passed": 25,
+        "claudecode_tests_passed": 28,
+        "ours_compilable": true,
+        "claudecode_compilable": true,
+        "cpp2rust_scoreable": false,
+        "ours_unsafe_rate_percent": 3.22,
+        "claudecode_unsafe_rate_percent": 0.0
+      },
+      {
+        "project": "HFSM2",
+        "files": 146,
+        "code_lines": 46085,
+        "tests_total": 30,
+        "ours_tests_passed": 20,
+        "claudecode_tests_passed": 10,
+        "ours_compilable": true,
+        "claudecode_compilable": true,
+        "cpp2rust_scoreable": false,
+        "ours_unsafe_rate_percent": 0.36,
+        "claudecode_unsafe_rate_percent": 0.0
+      },
+      {
+        "project": "hsmcpp",
+        "files": 125,
+        "code_lines": 12461,
+        "tests_total": 30,
+        "ours_tests_passed": 30,
+        "claudecode_tests_passed": 27,
+        "ours_compilable": true,
+        "claudecode_compilable": true,
+        "cpp2rust_scoreable": false,
+        "ours_unsafe_rate_percent": 0.93,
+        "claudecode_unsafe_rate_percent": 0.0
+      },
+      {
+        "project": "fkYAML",
+        "files": 189,
+        "code_lines": 48161,
+        "tests_total": 30,
+        "ours_tests_passed": 30,
+        "claudecode_tests_passed": 29,
+        "ours_compilable": true,
+        "claudecode_compilable": true,
+        "cpp2rust_scoreable": false,
+        "ours_unsafe_rate_percent": 0.06,
+        "claudecode_unsafe_rate_percent": 0.0
+      },
+      {
+        "project": "csv-parser",
+        "files": 123,
+        "code_lines": 22599,
+        "tests_total": 30,
+        "ours_tests_passed": 30,
+        "claudecode_tests_passed": 26,
+        "ours_compilable": true,
+        "claudecode_compilable": true,
+        "cpp2rust_scoreable": false,
+        "ours_unsafe_rate_percent": 0.11,
+        "claudecode_unsafe_rate_percent": 0.0
+      }
+    ]
+  },
+  "rq2": {
+    "modules": [
+      {
+        "module": "wmserver",
+        "files": 117,
+        "code_lines": 34784,
+        "tests_total": 12,
+        "ours_tests_passed": 10,
+        "claudecode_tests_passed": 6,
+        "ours_compilable": true,
+        "claudecode_compilable": true,
+        "cpp2rust_scoreable": false,
+        "ours_unsafe_rate_percent": 0.6,
+        "claudecode_unsafe_rate_percent": 0.0
+      },
+      {
+        "module": "deviceprofile_core",
+        "files": 148,
+        "code_lines": 29543,
+        "tests_total": 15,
+        "ours_tests_passed": 15,
+        "claudecode_tests_passed": 4,
+        "ours_compilable": true,
+        "claudecode_compilable": true,
+        "cpp2rust_scoreable": false,
+        "ours_unsafe_rate_percent": 0.98,
+        "claudecode_unsafe_rate_percent": 0.0
+      },
+      {
+        "module": "graphics_effect",
+        "files": 157,
+        "code_lines": 20901,
+        "tests_total": 37,
+        "ours_tests_passed": 37,
+        "claudecode_tests_passed": 36,
+        "ours_compilable": true,
+        "claudecode_compilable": true,
+        "cpp2rust_scoreable": false,
+        "ours_unsafe_rate_percent": 0.21,
+        "claudecode_unsafe_rate_percent": 0.13
+      },
+      {
+        "module": "notification_ans_service",
+        "files": 238,
+        "code_lines": 53369,
+        "tests_total": 4,
+        "ours_tests_passed": 4,
+        "claudecode_tests_passed": 0,
+        "ours_compilable": true,
+        "claudecode_compilable": true,
+        "cpp2rust_scoreable": false,
+        "ours_unsafe_rate_percent": 1.01,
+        "claudecode_unsafe_rate_percent": 0.0
+      },
+      {
+        "module": "relational_rdb",
+        "files": 115,
+        "code_lines": 22628,
+        "tests_total": 32,
+        "ours_tests_passed": 18,
+        "claudecode_tests_passed": 17,
+        "ours_compilable": true,
+        "claudecode_compilable": true,
+        "cpp2rust_scoreable": false,
+        "ours_unsafe_rate_percent": 3.43,
+        "claudecode_unsafe_rate_percent": 0.1
+      }
+    ]
+  },
+  "rq3": {
+    "traceability_totals": {
+      "mrs_docs": 113,
+      "mrs_obligations": 543,
+      "semantic_points": 742,
+      "rds_units": 437,
+      "allocated_obligations": 543,
+      "traceable_units": 419,
+      "obligation_allocation_percent": 100.0,
+      "unit_traceability_percent": 95.9
+    },
+    "variants": [
+      {
+        "variant": "Full Req2Rust",
+        "projects_total": 7,
+        "compiled_projects": 7,
+        "test_pass_rate_percent": 91.9,
+        "unsafe_rate_percent": 1.7757
+      },
+      {
+        "variant": "No semantic validator",
+        "projects_total": 7,
+        "compiled_projects": 7,
+        "test_pass_rate_percent": 28.1,
+        "unsafe_rate_percent": 1.3227
+      },
+      {
+        "variant": "Before unsafe reduction",
+        "projects_total": 7,
+        "compiled_projects": 7,
+        "test_pass_rate_percent": 91.9,
+        "unsafe_rate_percent": 4.995
+      },
+      {
+        "variant": "Initial Rust only",
+        "projects_total": 7,
+        "compiled_projects": 0,
+        "test_pass_rate_percent": 0.0,
+        "unsafe_rate_percent": 3.3392
+      }
+    ]
+  }
+}

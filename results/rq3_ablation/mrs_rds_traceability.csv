@@ -1,0 +1,8 @@
+project,mrs_docs,mrs_obligations,semantic_points,rds_units,allocated_obligations,traceable_units,obligation_allocation_rate,unit_traceability_rate
+bitsery,21,65,109,94,65,92,1.0000,0.9787
+paho.mqtt.cpp,16,59,110,53,59,50,1.0000,0.9434
+uriparser,16,110,136,79,110,77,1.0000,0.9747
+HFSM2,19,40,72,87,40,87,1.0000,1.0000
+hsmcpp,13,76,88,34,76,29,1.0000,0.8529
+fkYAML,8,56,61,40,56,34,1.0000,0.8500
+csv-parser,20,137,166,50,137,50,1.0000,1.0000

@@ -1,0 +1,9 @@
+[package]
+name = "csv-parser"
+version = "0.1.0"
+edition = "2021"
+description = "A CSV parsing library translated from csv-parser C++ library"
+license = "MIT"
+
+[dependencies]
+thiserror = "2"

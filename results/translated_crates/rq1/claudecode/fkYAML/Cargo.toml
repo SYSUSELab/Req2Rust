@@ -1,0 +1,9 @@
+[package]
+name = "fkyaml"
+version = "0.1.0"
+edition = "2021"
+description = "A YAML 1.2 parser and serializer library for Rust, ported from fkYAML"
+license = "MIT"
+repository = "https://github.com/fktn-k/fkYAML"
+
+[dependencies]

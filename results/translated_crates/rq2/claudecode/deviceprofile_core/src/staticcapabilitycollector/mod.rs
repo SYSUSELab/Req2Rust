@@ -1,0 +1,2 @@
+pub mod static_capability_collector;
+pub use static_capability_collector::StaticCapabilityCollector;

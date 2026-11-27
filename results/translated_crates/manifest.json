@@ -1,0 +1,40 @@
+{
+  "schema_version": "req2rust_translated_crates_manifest_v1",
+  "description": "Minimal final Rust crate snapshots used by the public Req2Rust paper result package.",
+  "rq1": {
+    "ours": [
+      "bitsery",
+      "uriparser",
+      "csv-parser",
+      "HFSM2",
+      "hsmcpp",
+      "paho.mqtt.cpp",
+      "fkYAML"
+    ],
+    "claudecode": [
+      "bitsery",
+      "uriparser",
+      "csv-parser",
+      "HFSM2",
+      "hsmcpp",
+      "paho.mqtt.cpp",
+      "fkYAML"
+    ]
+  },
+  "rq2": {
+    "ours": [
+      "notification_ans_service",
+      "relational_rdb",
+      "wmserver",
+      "deviceprofile_core",
+      "graphics_effect"
+    ],
+    "claudecode": [
+      "notification_ans_service",
+      "relational_rdb",
+      "wmserver",
+      "deviceprofile_core",
+      "graphics_effect"
+    ]
+  }
+}

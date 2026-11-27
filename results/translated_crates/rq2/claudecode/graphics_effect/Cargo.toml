@@ -1,0 +1,13 @@
+[package]
+name = "graphics_effect"
+version = "1.0.0"
+edition = "2021"
+description = "OHOS Graphics Effect Engine - Rust implementation"
+license = "Apache-2.0"
+
+[dependencies]
+log = "0.4"
+
+[lib]
+name = "graphics_effect"
+path = "src/lib.rs"

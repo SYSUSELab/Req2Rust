@@ -1,0 +1,17 @@
+[package]
+name = "core"
+version = "0.1.0"
+edition = "2021"
+
+autobins = false
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = ["ohos"]
+disable_switch = []
+lite_device = []
+os_account_part = []
+ohos_common_event = []
+ohos = []

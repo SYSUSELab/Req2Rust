@@ -1,0 +1,17 @@
+[package]
+name = "hfsm2"
+version = "2.12.1"
+edition = "2021"
+description = "Hierarchical Finite State Machine library (Rust port of HFSM2)"
+license = "MIT"
+authors = ["Andrew Gresyk (original C++)"]
+
+[dependencies]
+
+[features]
+default = ["plans", "transition_history"]
+plans = []
+transition_history = []
+utility_theory = []
+serialization = []
+structure_report = []

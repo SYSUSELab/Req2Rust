@@ -1,0 +1,5 @@
+condition,projects_total,compiled_projects,compile_rate,tests_total,tests_passed,test_pass_rate,unsafe_total_lines,total_lines,unsafe_total_ratio
+full,7,7,1.0,210,193,0.919047619047619,501,28215,0.017757
+no_semantic_gate,7,7,1.0,210,59,0.28095238095238095,273,20639,0.013227
+no_unsafe_gate,7,7,1.0,210,193,0.919047619047619,1544,30911,0.04995
+initial_rust,7,0,0.0,210,0,0.0,778,23299,0.033392

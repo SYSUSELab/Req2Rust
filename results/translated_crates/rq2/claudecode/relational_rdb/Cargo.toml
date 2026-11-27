@@ -1,0 +1,23 @@
+[package]
+name = "relational_rdb"
+version = "0.1.0"
+edition = "2021"
+description = "Rust translation of OHOS distributeddatamgr relational_store native RDB module"
+license = "Apache-2.0"
+
+[dependencies]
+rusqlite = { version = "0.31", features = ["bundled", "vtab", "column_decltype", "load_extension"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log = "0.4"
+uuid = { version = "1", features = ["v4"] }
+sha2 = "0.10"
+hmac = "0.12"
+pbkdf2 = "0.12"
+aes-gcm = "0.10"
+rand = "0.8"
+libc = "0.2"
+
+[lib]
+name = "relational_rdb"
+path = "src/lib.rs"

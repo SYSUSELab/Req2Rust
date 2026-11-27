@@ -1,0 +1,59 @@
+[package]
+name = "notification_ans_service"
+version = "0.1.0"
+edition = "2021"
+description = "OHOS Advanced Notification Service - Rust implementation"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log = "0.4"
+once_cell = "1"
+thiserror = "1"
+parking_lot = "0.12"
+crossbeam = "0.8"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+bitflags = "2"
+hex = "0.4"
+sha2 = "0.10"
+md-5 = "0.10"
+base64 = "0.21"
+rand = "0.8"
+libc = "0.2"
+lazy_static = "1.4"
+num-derive = "0.4"
+num-traits = "0.2"
+aes-gcm = "0.10"
+getrandom = "0.2"
+env_logger = "0.10"
+
+[lib]
+name = "notification_ans_service"
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[[bin]]
+name = "ans_service"
+path = "src/main.rs"
+
+[features]
+default = []
+distributed_notification_supported = []
+notification_smart_reminder_supported = []
+all_scenario_collaboration = []
+hisysevent = []
+device_usage_statistics = []
+standby_enable = []
+player_framework = []
+hitrace = []
+config_policy = []
+screenlock_mgr = []
+ans_ext_wrapper = []
+ans_privileged_message_ext_wrapper = []
+ans_additional_control = []
+ans_aggregation = []
+ans_telephony_cust_wrapper = []
+ans_disable_fa_model = []
+emulator = []
+double_framework = []

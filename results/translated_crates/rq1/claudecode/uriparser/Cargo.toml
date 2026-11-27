@@ -1,0 +1,8 @@
+[package]
+name = "uriparser"
+version = "1.0.2"
+edition = "2021"
+description = "RFC 3986 URI parsing library (Rust port of uriparser)"
+license = "BSD-3-Clause"
+
+[dependencies]

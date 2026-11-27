@@ -1,0 +1,25 @@
+[package]
+name = "wmserver"
+version = "0.1.0"
+edition = "2021"
+description = "OHOS Window Manager Service - Rust translation"
+license = "Apache-2.0"
+
+[dependencies]
+serde = { version = "1", features = ["derive"], optional = true }
+log = "0.4"
+
+[features]
+default = []
+# Feature flags corresponding to OHOS compile-time defines
+power_manager_enable = []
+power_mgr_display_manager_enable = []
+mem_mgr_window_enable = []
+resource_schedule_service_enable = []
+soc_perf_enable = []
+support_screen = []
+support_graphics = []
+
+[lib]
+name = "wmserver"
+path = "src/lib.rs"

@@ -1,0 +1,8 @@
+[package]
+name = "hsmcpp"
+version = "0.1.0"
+edition = "2021"
+description = "Hierarchical State Machine library ported from C++ to Rust"
+license = "MIT"
+
+[dependencies]

@@ -1,0 +1,8 @@
+[package]
+name = "bitsery"
+version = "0.1.0"
+edition = "2021"
+description = "Binary serialization library, ported from C++ bitsery"
+license = "MIT"
+
+[dependencies]

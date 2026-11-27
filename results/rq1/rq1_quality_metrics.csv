@@ -1,0 +1,15 @@
+method,project,crate_dir,compiled,cargo_check_returncode,warnings,clippy_warnings,rustc_warnings_in_clippy,clippy_returncode,unsafe_total_lines,total_lines,code_lines,unsafe_total_ratio
+our_method,bitsery,results/translated_crates/rq1/ours/bitsery,True,0,24,24,0,0,79,4095,3410,0.019292
+our_method,paho.mqtt.cpp,results/translated_crates/rq1/ours/paho.mqtt.cpp,True,0,145,69,76,0,274,4010,3484,0.068329
+our_method,uriparser,results/translated_crates/rq1/ours/uriparser,True,0,114,101,13,0,94,2919,2593,0.032203
+our_method,HFSM2,results/translated_crates/rq1/ours/HFSM2,True,0,70,42,28,0,16,4412,3503,0.003626
+our_method,hsmcpp,results/translated_crates/rq1/ours/hsmcpp,True,0,11,11,0,0,29,3108,2750,0.009331
+our_method,fkYAML,results/translated_crates/rq1/ours/fkYAML,True,0,14,13,1,0,2,3445,2484,0.000581
+our_method,csv-parser,results/translated_crates/rq1/ours/csv-parser,True,0,90,51,39,0,7,6226,3370,0.001124
+claude_code,bitsery,results/translated_crates/rq1/claudecode/bitsery,True,0,10,10,0,0,69,2586,2010,0.026682
+claude_code,paho.mqtt.cpp,results/translated_crates/rq1/claudecode/paho.mqtt.cpp,True,0,17,11,6,0,0,4431,3218,0.0
+claude_code,uriparser,results/translated_crates/rq1/claudecode/uriparser,True,0,11,11,0,0,0,3590,2666,0.0
+claude_code,HFSM2,results/translated_crates/rq1/claudecode/HFSM2,True,0,15,14,1,0,0,2918,1927,0.0
+claude_code,hsmcpp,results/translated_crates/rq1/claudecode/hsmcpp,True,0,10,10,0,0,0,3560,2616,0.0
+claude_code,fkYAML,results/translated_crates/rq1/claudecode/fkYAML,True,0,9,9,0,0,0,3052,1903,0.0
+claude_code,csv-parser,results/translated_crates/rq1/claudecode/csv-parser,True,0,2,2,0,0,0,2293,1528,0.0

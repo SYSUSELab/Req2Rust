@@ -1,0 +1,34 @@
+[package]
+name = "paho-mqtt"
+version = "1.6.0"
+edition = "2021"
+description = "Paho MQTT Rust Client Library - pure Rust port of paho.mqtt.cpp"
+license = "EPL-2.0"
+authors = ["Frank Pagliughi (original C++), Rust port contributors"]
+repository = "https://github.com/eclipse/paho.mqtt.rust"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+tokio-native-tls = "0.3"
+tokio-tungstenite = "0.24"
+native-tls = "0.2"
+bytes = "1"
+log = "0.4"
+thiserror = "2"
+rand = "0.8"
+url = "2"
+
+[dev-dependencies]
+tokio-test = "0.4"
+
+[[example]]
+name = "async_publish"
+path = "examples/async_publish.rs"
+
+[[example]]
+name = "sync_publish"
+path = "examples/sync_publish.rs"
+
+[features]
+default = []
+vendored-tls = ["native-tls/vendored"]

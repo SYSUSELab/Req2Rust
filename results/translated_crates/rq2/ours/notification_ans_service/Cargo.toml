@@ -1,0 +1,15 @@
+[package]
+name = "ans"
+version = "0.1.0"
+edition = "2021"
+
+autobins = false
+
+[features]
+distributed_notification_supported = []
+ohos = []
+
+[dependencies]
+
+[lib]
+path = "src/lib.rs"

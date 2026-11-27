@@ -1,0 +1,29 @@
+condition,source_kind,project,crate_dir,compiled,cargo_check_returncode,cargo_check_error,tests_total,tests_passed,test_pass_rate,adapted_cases,missing_probe,unsafe_total_lines,total_lines,code_lines,unsafe_total_ratio,source_summary
+full,rq1_full,bitsery,archived_ablation_workspace/full/bitsery,True,0,,30,28,0.9333333333333333,30,0,79,4095,3410,0.019292,archived_ablation_summary/full/summary.json
+full,rq1_full,paho.mqtt.cpp,archived_ablation_workspace/full/paho.mqtt.cpp,True,0,,30,30,1.0,30,0,274,4010,3484,0.068329,archived_ablation_summary/full/summary.json
+full,rq1_full,uriparser,archived_ablation_workspace/full/uriparser,True,0,,30,25,0.8333333333333334,30,0,94,2919,2593,0.032203,archived_ablation_summary/full/summary.json
+full,rq1_full,HFSM2,archived_ablation_workspace/full/HFSM2,True,0,,30,20,0.6666666666666666,30,0,16,4412,3503,0.003626,archived_ablation_summary/full/summary.json
+full,rq1_full,hsmcpp,archived_ablation_workspace/full/hsmcpp,True,0,,30,30,1.0,30,0,29,3108,2750,0.009331,archived_ablation_summary/full/summary.json
+full,rq1_full,fkYAML,archived_ablation_workspace/full/fkYAML,True,0,,30,30,1.0,30,0,2,3445,2484,0.000581,archived_ablation_summary/full/summary.json
+full,rq1_full,csv-parser,archived_ablation_workspace/full/csv-parser,True,0,,30,30,1.0,30,0,7,6226,3370,0.001124,archived_ablation_summary/full/summary.json
+no_semantic_gate,postrepair_ablation_no_semantic_gate,bitsery,archived_ablation_workspace/no_semantic_gate/bitsery,True,0,,30,0,0.0,30,0,18,3528,2232,0.005102,archived_ablation_summary/no_semantic_gate/summary.json
+no_semantic_gate,postrepair_ablation_no_semantic_gate,paho.mqtt.cpp,archived_ablation_workspace/no_semantic_gate/paho.mqtt.cpp,True,0,,30,19,0.6333333333333333,30,0,7,2427,1880,0.002884,archived_ablation_summary/no_semantic_gate/summary.json
+no_semantic_gate,postrepair_ablation_no_semantic_gate,uriparser,archived_ablation_workspace/no_semantic_gate/uriparser,True,0,,30,25,0.8333333333333334,30,0,224,3390,2706,0.066077,archived_ablation_summary/no_semantic_gate/summary.json
+no_semantic_gate,postrepair_ablation_no_semantic_gate,HFSM2,archived_ablation_workspace/no_semantic_gate/HFSM2,True,0,,30,11,0.36666666666666664,30,0,0,2394,1791,0.0,archived_ablation_summary/no_semantic_gate/summary.json
+no_semantic_gate,postrepair_ablation_no_semantic_gate,hsmcpp,archived_ablation_workspace/no_semantic_gate/hsmcpp,True,0,,30,0,0.0,30,0,17,2548,2023,0.006672,archived_ablation_summary/no_semantic_gate/summary.json
+no_semantic_gate,postrepair_ablation_no_semantic_gate,fkYAML,archived_ablation_workspace/no_semantic_gate/fkYAML,True,0,,30,4,0.13333333333333333,30,0,0,1922,1624,0.0,archived_ablation_summary/no_semantic_gate/summary.json
+no_semantic_gate,postrepair_ablation_no_semantic_gate,csv-parser,archived_ablation_workspace/no_semantic_gate/csv-parser,True,0,,30,0,0.0,30,0,7,4430,2757,0.00158,archived_ablation_summary/no_semantic_gate/summary.json
+no_unsafe_gate,restored_before_unsafe_gate,bitsery,archived_ablation_workspace/no_unsafe_gate/bitsery,True,0,,30,28,0.9333333333333333,30,0,99,4030,3357,0.024566,archived_ablation_summary/no_unsafe_gate/summary.json
+no_unsafe_gate,restored_before_unsafe_gate,paho.mqtt.cpp,archived_ablation_workspace/no_unsafe_gate/paho.mqtt.cpp,True,0,,30,30,1.0,30,0,332,3890,3397,0.085347,archived_ablation_summary/no_unsafe_gate/summary.json
+no_unsafe_gate,restored_before_unsafe_gate,uriparser,archived_ablation_workspace/no_unsafe_gate/uriparser,True,0,,30,25,0.8333333333333334,30,0,978,5923,4888,0.165119,archived_ablation_summary/no_unsafe_gate/summary.json
+no_unsafe_gate,restored_before_unsafe_gate,HFSM2,archived_ablation_workspace/no_unsafe_gate/HFSM2,True,0,,30,20,0.6666666666666666,30,0,44,4439,3529,0.009912,archived_ablation_summary/no_unsafe_gate/summary.json
+no_unsafe_gate,restored_before_unsafe_gate,hsmcpp,archived_ablation_workspace/no_unsafe_gate/hsmcpp,True,0,,30,30,1.0,30,0,59,3011,2677,0.019595,archived_ablation_summary/no_unsafe_gate/summary.json
+no_unsafe_gate,restored_before_unsafe_gate,fkYAML,archived_ablation_workspace/no_unsafe_gate/fkYAML,True,0,,30,30,1.0,30,0,10,3456,2491,0.002894,archived_ablation_summary/no_unsafe_gate/summary.json
+no_unsafe_gate,restored_before_unsafe_gate,csv-parser,archived_ablation_workspace/no_unsafe_gate/csv-parser,True,0,,30,30,1.0,30,0,22,6162,3332,0.00357,archived_ablation_summary/no_unsafe_gate/summary.json
+initial_rust,reconstructed_initial_rust,bitsery,archived_ablation_workspace/initial_rust/bitsery,False,101,cargo check failed,30,0,0.0,30,0,34,3705,2753,0.009177,archived_ablation_summary/initial_rust/summary.json
+initial_rust,reconstructed_initial_rust,paho.mqtt.cpp,archived_ablation_workspace/initial_rust/paho.mqtt.cpp,False,101,cargo check failed,30,0,0.0,30,0,11,2337,1789,0.004707,archived_ablation_summary/initial_rust/summary.json
+initial_rust,reconstructed_initial_rust,uriparser,archived_ablation_workspace/initial_rust/uriparser,False,101,cargo check failed,30,0,0.0,30,0,624,4743,3887,0.131562,archived_ablation_summary/initial_rust/summary.json
+initial_rust,reconstructed_initial_rust,HFSM2,archived_ablation_workspace/initial_rust/HFSM2,False,101,cargo check failed,30,0,0.0,30,0,33,2882,2012,0.01145,archived_ablation_summary/initial_rust/summary.json
+initial_rust,reconstructed_initial_rust,hsmcpp,archived_ablation_workspace/initial_rust/hsmcpp,False,101,cargo check failed,30,0,0.0,30,0,47,2496,1964,0.01883,archived_ablation_summary/initial_rust/summary.json
+initial_rust,reconstructed_initial_rust,fkYAML,archived_ablation_workspace/initial_rust/fkYAML,False,101,cargo check failed,30,0,0.0,30,0,2,2855,2237,0.000701,archived_ablation_summary/initial_rust/summary.json
+initial_rust,reconstructed_initial_rust,csv-parser,archived_ablation_workspace/initial_rust/csv-parser,False,101,cargo check failed,30,0,0.0,30,0,27,4281,3560,0.006307,archived_ablation_summary/initial_rust/summary.json

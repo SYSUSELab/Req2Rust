@@ -1,0 +1,1 @@
+// details module (safe math functions removed; replaced by inline checked operations)
