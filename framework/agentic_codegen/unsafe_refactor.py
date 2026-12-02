@@ -9,6 +9,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from framework.agentic_codegen.prompts import STRICT_TEST_ISOLATION
+
 
 UNSAFE_REFACTOR_AUDIT_GATE = "unsafe_refactor_audit"
 UNSAFE_SCOPE_GATE = "unsafe_scope"
@@ -43,7 +45,7 @@ def _rust_native_refactor_policy(project_profile: str) -> dict[str, list[str]]:
             ],
             "may_rewrite": [
                 "仅来自翻译对象自身的普通 extern C/raw-pointer 入口形状",
-                "只作为语义证据的 C++ 测试入口形状和原 C++ 函数签名",
+                "只作为语义证据的 C++ 生产入口形状和原 C++ 函数签名",
                 "private/internal 数据结构、helper、状态表示和 safe core control flow",
             ],
             "goal": [
@@ -674,7 +676,7 @@ def write_rust_native_refactor_task(
         "instructions": (
             [
                 "unsafe auditor 读取本文件、unsafe scope 和 ABI inventory 后决定哪些 unsafe 可降低。",
-                "当前是 generic 独立 C++ 项目翻译；C++ 测试入口和原 C++ entry shape 是语义证据，不是必须保留的 C ABI。",
+                "当前是 generic 独立 C++ 项目翻译；原 C++ 生产入口形状用于确认语义，Rust 接口可采用等价的原生表示。",
                 "优先改成 safe Rust API/safe core，目标 raw unsafe=0 或接近 0；只有真实外部 FFI、callback/function pointer、资源生命周期或 FFI layout 证据存在时才保留最小 unsafe。",
                 "不要把大 unsafe block 整体判 hard_required；必须定位到最小 unsafe 表达式或说明为何无法拆分。",
             ]
@@ -1122,7 +1124,7 @@ def build_unsafe_refactor_audit_prompt(
     feedback_lines = "\n".join(f"- {path}" for path in feedback_paths) if feedback_paths else "- <none>"
     token = str(done_token).strip() or "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
     if profile == "generic":
-        profile_policy = """- 当前是 generic 独立 C++ 项目翻译，翻译对象就是独立 Rust 项目；C++ 测试入口和原 C++ entry shape 是语义证据，不是必须保留的外部 C ABI。
+        profile_policy = """- 当前是 generic 独立 C++ 项目翻译；原 C++ 生产入口形状用于确认语义，Rust 接口可采用等价的原生表示。
 - 对每个 open item，必须优先给出 safe Rust API/safe core 方案；普通算法、private helper、private state、普通 extern C/raw-pointer 入口形状都不应因为 C++ 源码形状而保留 unsafe。
 - 只有真实外部 FFI、系统 API、callback/function pointer、资源生命周期、无法安全表达的 raw pointer 交互或 FFI layout 证据存在时，才允许给出 partially_reducible/缩窄 unsafe 或 hard_required。
 - 不要建议删除业务逻辑、默认返回、改变算法结果、改变返回值、跳过回调/锁/资源生命周期/项目可观察副作用来降低 unsafe。"""
@@ -1149,7 +1151,8 @@ def build_unsafe_refactor_audit_prompt(
 - 具体 unsafe scope、ABI/native inventory、rust native refactor task、semantic ledger/report 路径都在 context 的 `information_paths` 中。
 
 审计原则：
-- 不读取、不运行 held-out tests；不要修改 Rust、C/C++、requirements、DLD、semantic ledger/report 或 gate 日志。
+- {STRICT_TEST_ISOLATION}
+- 不要修改 Rust、C/C++、requirements、RDS、semantic ledger/report 或 gate 日志。
 - 如果旧 unsafe_refactor_ledger.json 已存在，先复查旧 open/hard_required/semantic_risk item 和 repair feedback，不能因为本轮没重新想到就删除旧项。
 - 对每个 open item，必须给出当前证据支持的最大语义保持安全化方案：如果已有 bounds check、非空检查、Option/Result 分支、slice/string/container 安全 API、引用借用或 Rust 标准库安全函数能表达同一行为，repair_instruction 必须要求完全移除该 unsafe，而不是只缩小 unsafe block。
 {profile_policy}
@@ -1226,7 +1229,8 @@ def build_unsafe_refactor_chunk_audit_prompt(
 - 只审计 chunk_task_json 中 `scopes` 列出的 unsafe scope。
 - 可以读取这些 scope 对应 Rust 文件和 chunk_task_json 中的 ABI candidates。
 - 不读取全量 unsafe_scope_gate.json、abi_refactor_inventory.json 或 rust_native_refactor_task.json。
-- 不修改 Rust 源码，不运行 held-out tests。
+- {STRICT_TEST_ISOLATION}
+- 不修改 Rust 源码。
 - 输出路径只使用 chunk_task_json.output.ledger_path 和 chunk_task_json.output.report_path。
 
 chunk ledger contract：

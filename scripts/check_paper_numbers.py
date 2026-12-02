@@ -31,6 +31,17 @@ def close(actual: float, expected: float, *, tolerance: float = 0.05) -> None:
         raise AssertionError(f"expected {expected}, got {actual}")
 
 
+def check_unsafe_metrics(row: dict[str, str], label: str) -> tuple[int, int, float]:
+    """核对逐行计数及 CSV 保留六位小数的 unsafe 比例。"""
+    unsafe_lines = int(row["unsafe_total_lines"])
+    total_lines = int(row["total_lines"])
+    ratio = float(row["unsafe_total_ratio"])
+    assert 0 <= unsafe_lines <= total_lines and total_lines > 0, f"{label}: invalid unsafe line counts"
+    expected = round(unsafe_lines / total_lines, 6)
+    assert ratio == expected, f"{label}: unsafe_total_ratio {ratio} != {expected}"
+    return unsafe_lines, total_lines, ratio
+
+
 def check_rq1(data: dict[str, Any]) -> None:
     rows = data["rq1"]["projects"]
     ours_passed = sum(int(row["ours_tests_passed"]) for row in rows)
@@ -47,11 +58,21 @@ def check_rq1(data: dict[str, Any]) -> None:
         assert int(sr["code_lines"]) == row["code_lines"]
 
     quality_rows = load_csv(ROOT / "results/rq1/rq1_quality_metrics.csv")
-    ours_quality = [row for row in quality_rows if row["method"] == "our_method"]
-    cc_quality = [row for row in quality_rows if row["method"] == "claude_code"]
-    assert len(ours_quality) == 7
-    assert len(cc_quality) == 7
+    quality_by_subject = {(row["project"], row["method"]): row for row in quality_rows}
+    assert len(quality_rows) == len(quality_by_subject) == 2 * len(rows)
     assert all(row["compiled"] == "True" for row in quality_rows)
+    ablation_full = {
+        row["project"]: row
+        for row in load_csv(ROOT / "results/rq3_ablation/ablation_project_metrics.csv")
+        if row["condition"] == "full"
+    }
+    for row in rows:
+        project = row["project"]
+        ours = check_unsafe_metrics(quality_by_subject[project, "our_method"], f"RQ1 {project} Req2Rust")
+        baseline = check_unsafe_metrics(quality_by_subject[project, "claude_code"], f"RQ1 {project} Claude Code")
+        assert ours == check_unsafe_metrics(ablation_full[project], f"RQ3 {project} full"), project
+        close(ours[2] * 100, row["ours_unsafe_rate_percent"], tolerance=0.005)
+        close(baseline[2] * 100, row["claudecode_unsafe_rate_percent"], tolerance=0.005)
 
 
 def check_rq2(data: dict[str, Any]) -> None:
@@ -62,6 +83,17 @@ def check_rq2(data: dict[str, Any]) -> None:
     summary = load_csv(ROOT / "results/rq2/ohos_summary_metrics.csv")[0]
     close(pct(float(summary["test_pass_rate_project_average"])), 87.9)
     assert summary["compiled_modules"] == "5"
+    project_rows = load_csv(ROOT / "results/rq2/ohos_project_metrics.csv")
+    projects = {row["module"]: row for row in project_rows}
+    assert len(project_rows) == len(projects) == len(rows)
+    unsafe_total = total_lines = 0
+    for row in rows:
+        module = row["module"]
+        unsafe, total, ratio = check_unsafe_metrics(projects[module], f"RQ2 {module}")
+        close(ratio * 100, row["ours_unsafe_rate_percent"], tolerance=0.005)
+        unsafe_total += unsafe
+        total_lines += total
+    assert (unsafe_total, total_lines) == check_unsafe_metrics(summary, "RQ2 summary")[:2]
 
 
 def check_rq3(data: dict[str, Any]) -> None:

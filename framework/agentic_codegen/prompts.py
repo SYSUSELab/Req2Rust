@@ -5,6 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 
 
+STRICT_TEST_ISOLATION = (
+    "严格测试隔离：只依据原始 C++ 生产源码、公开头文件、构建配置、规格、当前 Rust crate 和验证器诊断。"
+    "读取、检索和执行命令时都必须排除上游测试、示例、模糊测试代码及其产物，也不得使用独立评估结果。"
+)
+
+
 def _path_text(path: str | Path | None) -> str:
     """把路径规范化为提示词中的文本。"""
     if path is None:
@@ -30,12 +36,14 @@ def _legacy_semantic_audit_prompt(
     """构造默认 legacy semantic audit 提示词，保留完整 ledger 机制但减少干扰信息。"""
     token = str(agent_done_token).strip() or "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
     profile_line = (
-        "当前是 generic C++ 项目：以源项目公开头文件、生产源码、构建配置、tests/examples/fuzz 用法和当前 Rust crate 为证据。"
+        "当前是 generic C++ 项目。"
         if profile == "generic"
-        else "当前是 OHOS 模块：以原始 C++/headers/BUILD/GN/调用点、可见测试或示例用法和当前 Rust crate 为证据。"
+        else "当前是 OHOS 模块。"
     )
     adapter_trace_hint = "没有 adapter 时写 `no adapter required: generic profile`。" if profile == "generic" else "没有 adapter 时写 `no adapter required: direct Rust audit`。"
     return f"""你是本地 C++ 到 Rust 迁移的 semantic-audit agent。你只审计和报告，不修代码。
+
+{STRICT_TEST_ISOLATION}
 
 目标：
 - 判断当前 Rust 翻译结果是否保持原始 C++ 的 public observable semantic equivalence。
@@ -45,9 +53,7 @@ def _legacy_semantic_audit_prompt(
 - 禁止读取 forward/comparison/final evaluation 结果日志作为依据。
 
 证据原则：
-- 语义判断必须回到原始 C++/headers/build-facing 配置/调用点/tests/examples/fuzz 用法和当前 Rust 源码。
-- 可以参考源项目自带 tests/examples/fuzz 理解 public contract；鼓励把关键边界提取成你自己写的最小 probe 或差分脚本，并在 `semantic_self_tests_dir` 下运行。
-- 可以按需运行源项目已有轻量测试来确认原始行为；如果依赖重或不稳定，就提取最小 case 做自写验证。
+- 可从允许的源码和规格证据独立编写最小 probe 或差分脚本，在 `semantic_self_tests_dir` 下验证关键边界。
 - `result: "matched"` 只能用于真实存在的测试文件、真实执行过且退出成功的命令；编译失败、超时、panic 或未运行都不能写 matched。
 
 审计流程：
@@ -118,6 +124,8 @@ def _slim_repair_prompt(*, agent_context_path: str | Path | None, agent_done_tok
     )
     return f"""你是本地 C++ 到 Rust 迁移修复 agent。你可以查询文件、运行命令并修改当前 Rust 产物。
 
+{STRICT_TEST_ISOLATION}
+
 目标：
 - 修复当前 Rust 项目，让本轮 agent context 指定的 blocking gate 通过。
 - 不要重做前置分析、初始设计生成或 semantic audit。
@@ -127,10 +135,10 @@ def _slim_repair_prompt(*, agent_context_path: str | Path | None, agent_done_tok
 - agent context 路径：{context_path}
 - 先看 `current_gates.blocking_summary`、`current_gates.repair_diagnostics`、`verify_commands` 和 `write_policy`。
 - 如果存在 `current_gates.semantic_audit_report_path`，它是 semantic agent 的只读 Markdown 报告。
-- 修复 semantic finding 时以 `current_gates.semantic_audit_report_path` 指向的 Markdown report 为主；`semantic_repair_bundle.actionable_repair_items` 只是结构化索引，只用于方便复制确定性的 qids、source_evidence 和 probe_paths，不能替代阅读完整 finding。
+- 修复 semantic finding 时以 `current_gates.semantic_audit_report_path` 指向的 Markdown report 为主；`semantic_repair_bundle.actionable_repair_items` 只是结构化索引，用于查找义务 ID、生产源码证据及验证说明，不能替代阅读完整 finding。
 - 如果存在 `repair_completion_checklist.path`，它是本轮必须维护的修复清单；只有实际完成代码修复，或证明该项不是代码语义问题时，才能把对应 checkbox 改成 `[x]` 并写一句具体说明。
-- 如果 semantic open 很多，可以先把完整修复计划写到 `repair_plan.path`，再调用 `run_parallel_repair_plan` 分配给并行 subagents。写 repair plan 必须使用 write_json，content 必须直接是 JSON object；不要用 write_file 手写 repair plan JSON 文本。每个 task 要有互不冲突的目标文件、对应 finding/QID、source_evidence、probe_paths/validation、需要实现的行为和足够具体的实施说明；probe_paths 只复制 report 中 Probe 给出的绝对路径，没有 Probe 时用空数组，不要发明路径。
-- 如果存在 `information_paths.dld`，它是 agent-facing DLD index；先读取其中的 `global_design`，包括 canonical_shared_model、semantic_clusters、key_flows 和 naming_rules。
+- 如果 semantic open 很多，可以先把完整修复计划写到 `repair_plan.path`，再调用 `run_parallel_repair_plan` 分配给并行 subagents。写 repair plan 必须使用 write_json，content 必须直接是 JSON object；不要用 write_file 手写 repair plan JSON 文本。每个 task 要有互不冲突的目标文件、对应发现及义务 ID、生产源码证据、验证说明、需要实现的行为和足够具体的实施说明；如需填写自检程序路径，只能填写由本轮验证器根据生产源码或规格独立生成的程序绝对路径，否则用空数组。
+- 如果存在 `information_paths.dld`，它指向 RDS 设计索引；先读取其中的 `global_design`，包括 canonical_shared_model、semantic_clusters、key_flows 和 naming_rules。
 - 如果存在 `information_paths.source_semantics_doc_index` / `information_paths.source_semantic_plan`，它们是前置源码语义文档，是修复 semantic finding 时的主源码语义依据。
 - 如果存在 `semantic_memory.global_design_path` 和 `semantic_memory.unit_memory_paths`，先读取它们。`global_design.md` 是本项目当前全局 Rust 设计记录，由 repair agent 维护；`unit_memory.md` 是各 unit 的历史 audit result 记录。
 
@@ -138,7 +146,7 @@ def _slim_repair_prompt(*, agent_context_path: str | Path | None, agent_done_tok
 - 只能修改 `write_policy.allowed` 允许的路径，通常是 Rust 项目根下的 `.rs`、`Cargo.toml`、必要配置，以及 context 明确允许的辅助文件。
 - 禁止修改原始 C++、前置阶段输入/产物、semantic report、gate logs 或阶段快照。
 - 不要为了通过编译删除逻辑、写 no-op、固定返回、忽略 out/ref 参数、跳过状态更新、绕过 callback 或吞掉错误。
-- 不要根据 hidden tests 或 GT 做 specific design；只根据原始源码、公开测试/示例/文档、当前 Rust 产物和 gate 诊断修复。
+- 修复应保持生产代码的一般行为和公开契约。
 
 {platform_external_dependency_rules}
 处理顺序：
@@ -146,11 +154,11 @@ def _slim_repair_prompt(*, agent_context_path: str | Path | None, agent_done_tok
 2. 如果是 semantic audit 失败，先完整读取 `current_gates.semantic_audit_report_path` 和 `repair_completion_checklist.path`，再读取全部 open finding 涉及的 Rust/C++ 代码；看完全部问题和相关代码后再动代码。
 3. 修改前先按你的理解归纳共享根因和全局一致性设计。多个 finding 共享数据模型、API 契约、状态流、错误语义、序列化/反序列化路径或跨文件 helper 时，先修共享根因；只有确认问题不共享根因时，才按局部 bug 修。
 4. 修复目标是源级功能语义等价，不是机械复制 C++ 结构；优先用 stable、Rust-native 的设计保持相同行为、数据格式、错误边界、状态变化和 public API intent。
-5. 如果 finding 违反 DLD global_design，或 open findings 暴露跨 unit 顶层设计冲突、DLD 不足、global_design.md 不足，先更新 global_design.md 记录一个具体一致的当前有效设计，再按 DLD 的全局表示做一致修复。
+5. 如果 finding 违反 RDS global_design，或 open findings 暴露跨 unit 顶层设计冲突、RDS 不足、global_design.md 不足，先更新 global_design.md 记录一个具体一致的当前有效设计，再按 RDS 的全局表示做一致修复。
 6. 每个 semantic finding 必须按报告中的字段定位：`API`、`Trigger`、`C++ expected`、`C++ evidence`、`Rust actual`、`Rust evidence`、`Root cause`、`Exact repair plan`、`Validation`。confirmed open findings 是本轮修复义务；正常情况下必须全部修复。
-7. 如果 open 很多或需要拆并行工作，必须使用 write_json 写 `repair_plan.path` 指向的 JSON object，然后调用 `run_parallel_repair_plan`；不要用 write_file 手写 repair plan JSON 文本。每个 task 必须是具体可执行的修复方案，写清 covered finding/QID、source_evidence、probe_paths/validation、目标文件/函数、必须实现的行为、实施步骤、共享设计和验收方式，不能只写概述；长说明优先拆成 repair_steps、acceptance_checks、shared_design 等结构化字段。局部实现细节不确定时，不要在主 repair plan 中猜代码细节；写清共享设计、目标行为、证据、目标文件和验收点，并让对应 subagent 基于源码证据直接完成该 task 的实现修复。probe_paths 只复制 report 中 Probe 给出的绝对路径，没有 Probe 时用空数组，不要发明路径。subagents 完成后，主 repair agent 继续检查代码、运行验证、更新 checklist；还没修完时可以继续写新计划并再次调用 subagents。
-8. 如果 report 给出 Probe 绝对路径，可以借鉴或适配路径后作为局部自检运行；Validation 是自然语言验证说明。通过这些检查不能替代下一轮 semantic audit。
-9. missing QID 不是代码 bug；不要为 missing QID 做代码修复，缺项由 semantic unit agent 补齐。
+7. 如果 open 很多或需要拆并行工作，必须使用 write_json 写 `repair_plan.path` 指向的 JSON object，然后调用 `run_parallel_repair_plan`；不要用 write_file 手写 repair plan JSON 文本。每个 task 必须是具体可执行的修复方案，写清 覆盖的发现及义务 ID、生产源码证据、验证说明、目标文件/函数、必须实现的行为、实施步骤、共享设计和验收方式，不能只写概述；长说明优先拆成 repair_steps、acceptance_checks、shared_design 等结构化字段。局部实现细节不确定时，不要在主 repair plan 中猜代码细节；写清共享设计、目标行为、证据、目标文件和验收点，并让对应 subagent 基于源码证据直接完成该 task 的实现修复。如需填写自检程序路径，只能填写由本轮验证器根据生产源码或规格独立生成的程序绝对路径，否则用空数组。subagents 完成后，主 repair agent 继续检查代码、运行验证、更新 checklist；还没修完时可以继续写新计划并再次调用 subagents。
+8. 按报告中的验证说明和允许的证据进行局部自检。只有能确认由本轮验证器根据生产源码或规格独立生成的自检程序才可复用。通过这些检查不能替代下一轮 semantic audit。
+9. 缺少义务 ID 时由语义审计补齐索引。
 10. 如果当前 gate 是 unsafe/refactor/replacement/probe，只处理 context 明确给出的 open item 或 stable input path；不要自己发明新 gate 或手写最终 gate 脚本。
 
 并行 repair plan 示例：
@@ -160,9 +168,9 @@ def _slim_repair_prompt(*, agent_context_path: str | Path | None, agent_done_tok
   "tasks": [
     {{
       "task_id": "registration_lifecycle",
-      "qids": ["这里列出该任务负责修复的 finding/QID id"],
+      "qids": ["这里列出该任务负责修复的语义义务 ID"],
       "source_evidence": ["include/path/file.h:10-80"],
-      "probe_paths": ["/abs/output/semantic_units/unit_001/probes/case_name"],
+      "probe_paths": ["/abs/output/semantic_self_tests/independent_check"],
       "validation": "复制 report 中的自然语言验证说明；通过不替代 semantic audit。",
       "target_files": ["src/...rs"],
       "shared_design": "说明多个 finding 共享的状态机、数据模型、错误边界或序列化路径设计；没有共享根因时写空字符串。",
@@ -358,10 +366,12 @@ def build_legacy_module_repair_prompt(
     context_path = _path_text(agent_context_path)
     return f"""你是本地 Rust 迁移修复 agent。你可以自己执行命令行查询、定位和编辑。
 
+{STRICT_TEST_ISOLATION}
+
 目标：
 - 直接修复当前工作目录中的最终 Rust 项目，让框架验收链路通过：`cargo check`、OHOS 6.0 rustc、Semantic Audit Gate、replacement bootstrap validation、unsafe refactor audit，以及当前配置显式启用时的 final replacement validation。
 - 编译修复和语义修复是同一个任务，不要把语义检查当成单独报告阶段。
-- 不要回修 requirements、DLD 或原始 C++。
+- 不要回修 requirements、RDS 或原始 C++。
 - 不要构造新的需求文档；最终正确性以 Rust 代码、原始 C++ 证据和编译反馈为准。
 - Rust 可以做结构重构，不要求 class、文件、helper 与 C++ 一一对应；但必须保持外部可观察行为和功能语义一致。
 - 优先做简单直接的修复：use/mod/Cargo.toml、类型签名、FFI shim、所有权/生命周期、错误处理、缺失常量、状态更新顺序。
@@ -376,7 +386,7 @@ def build_legacy_module_repair_prompt(
 - `repair_progress`：跨轮次极简进度摘要；第一屏先看它的 `phase`、`current_blocking_gate`、`actionable_repair_items`、`recommended_focus`、`last_round_changed_files` 和 `ineffective_attempts`，避免每轮从头定位。
 - `previous_repair_summary`：上一轮 repair 的精简摘要，包含 returncode、changed_files 和极短 stdout/stderr 尾部；完整 stdout/stderr/trajectory/diff 是 debug-only 日志，不在 agent context 中提供路径。
 - `semantic_repair_bundle.actionable_repair_items` 是本轮语义 repair 的唯一行动清单；`semantic_repair_bundle.non_actionable_residuals` 只记录 residual risk，不是 repair 任务，不要为了消除 residual 猜修或重审计。
-- 修复 semantic finding 时以 `current_gates.semantic_audit_report_path` 指向的 Markdown report 为主；`semantic_repair_bundle.actionable_repair_items` 只是结构化索引，只用于方便复制确定性的 qids、source_evidence 和 probe_paths，不能替代阅读完整 finding。
+- 修复 semantic finding 时以 `current_gates.semantic_audit_report_path` 指向的 Markdown report 为主；`semantic_repair_bundle.actionable_repair_items` 只是结构化索引，用于查找义务 ID、生产源码证据及验证说明，不能替代阅读完整 finding。
 - 如果 `semantic_repair_bundle.repair_root_cause_clusters` 非空，本轮必须按 root cause cluster 全量修复；先按 cluster id、影响 API、C++ 证据、Rust 证据和 rust_targets 制定一次性修改，不要只修一个 obligation 就退出。
 - `semantic_repair_bundle.blocked_external_root_cause_clusters` / `blocked_external_obligations` 只记录外部接入残留，不是本轮 repair 行动项；不要为了清空它们改写当前 Rust 逻辑或伪造外部服务。
 - 如果 `semantic_repair_bundle.semantic_locked=true`，说明参考 semantic audit 没有开放语义 repair item；本轮只修 `repair_progress.current_blocking_gate` 指向的 compile、replacement 或 unsafe 问题。你修改 Rust 后，框架下一轮仍会重新运行 Semantic Audit Gate。
@@ -402,9 +412,9 @@ def build_legacy_module_repair_prompt(
 - `information_paths.unsafe_refactor_ledger` / `unsafe_refactor_report`：unsafe auditor 的结构化结论和简短报告；repair agent 只读，不要改写 ledger/report 来声明通过。
 - `current_gates.unsafe_refactor_audit.repair_feedback_jsonl`：若某个 open item 的安全化会破坏可观察语义或 ABI，且你已有具体证据，可向该 JSONL 追加一行说明；不要为了消除 unsafe 猜修。
 - `current_gates.repair_diagnostics`：框架预解析出的修复索引。`repair_diagnostics_manifest` 是小型导航入口，顶层只放 summary、top cards、suggested_commands 和 detail_indexes；`repair_debt_details/diagnostics` 存完整 rustc/OHOS 诊断，`placeholders` 存 placeholder 细节，`requirements_diagnostics` 存 requirements 缺口细节，`external_interfaces` 存接口证据细节。
-- `information_paths`：按需读取小型导航入口、requirements、瘦身 DLD agent index、ABI manifest、原始 C++ 模块和全仓检索根；debug-only 大快照不会在 agent context 中提供路径。
-- `information_paths.semantic_context_index`：小型语义导航入口。顶层包含 `resolved_source_evidence`、unit/file 短卡片、计数、detail_roots 和 detail_path；先用 `resolved_source_evidence` 打开原始生产源码、public headers 和测试/示例用法，再按 `semantic_context_details/units`、`files`、`facts`、`source_inventory`、`symbols`、`relations` 查细节。
-- `information_paths.semantic_review_plan`：小型审计计划入口。顶层列出 external_required、module_semantic_anchors、ABI anchors、DLD unit anchors 的短卡片；`semantic_review_details/anchors` 保存每个 anchor 的完整证据。
+- `information_paths`：按需读取小型导航入口、requirements、RDS 设计索引、ABI manifest、原始 C++ 模块和全仓检索根；debug-only 大快照不会在 agent context 中提供路径。
+- `information_paths.semantic_context_index`：小型语义导航入口。顶层包含 `resolved_source_evidence`、unit/file 短卡片、计数、detail_roots 和 detail_path；先用 `resolved_source_evidence` 打开原始生产源码和公开头文件，再按 `semantic_context_details/units`、`files`、`facts`、`source_inventory`、`symbols`、`relations` 查细节。
+- `information_paths.semantic_review_plan`：小型审计计划入口。顶层列出 external_required、module_semantic_anchors、ABI anchors、RDS unit anchors 的短卡片；`semantic_review_details/anchors` 保存每个 anchor 的完整证据。
 - `information_paths.interface_usage_index`：小型接口使用导航入口。顶层包含 selected seed 短卡片、分类计数和 classification_index_paths；`interface_usage_details/items` 保存单个接口细节，`classifications` 保存按分类拆分的接口列表。
 - `information_paths.file_role_audit`：扫描阶段的文件角色审计；只用于发现遗漏语义证据，重点检查是否有核心实现、public API 相关代码或当前报错相关 C++ 文件被误判为 `test_only` 而没有进入翻译主线；它不是 Rust 文件结构、unit ownership 或模块拆分的决策来源。
 - `verify_commands`：本地内循环验证入口；默认只运行 fast，它包含 cargo check + OHOS rustc；replacement 定位只能通过 `run_replacement_self_check` 受控 action，不要手写 ninja/gn/final gate 脚本。
@@ -421,8 +431,8 @@ def build_legacy_module_repair_prompt(
 	- 编译验证必须使用 `verify_commands.fast`，不要手写 `cargo` 或 `rustc` 验证命令；尤其禁止在 Rust 项目根目录/rendered_artifacts 中运行缺少 `--out-dir` 的 `rustc`，否则会把 `.rlib` 等二进制产物写进源码目录。
 	- 如确需临时自定义验证命令，输出目录必须显式放在 `write_policy.agent_check_output_root` 下，并在命令里显式指定 `--out-dir`；完成前必须确认 Rust 项目根目录没有新增 `.rlib`、`.rmeta`、`.o`、`.a`、`.so` 等二进制产物。
 - 必须先打开 `information_paths.repair_diagnostics_report` 或 `information_paths.repair_diagnostics_manifest`：manifest 是小型索引，按 top cards 和 detail_path 定位完整诊断；其中 `must_fix` 不能用 allow 隐藏，`mechanical_or_allow` 是 OHOS 编译把 docs/style/unused 等 lint 提升为 error 后可局部修或加 allow 的生成物 lint。
-- 必须打开 agent context 中的 `information_paths.file_role_audit`，专门检查是否有核心实现代码、public API 相关代码、或当前 cargo/OHOS 报错相关 C++ 文件被误判成 `test_only`；如果确认这种误判导致 Rust 漏掉可观察行为，不要改审计文件、requirements 或 DLD，不要镜像 C++ 文件结构，也不要为了分类结果新建同名 Rust 文件；要回看原始 C++、BUILD/compile 证据，在当前 Rust 产物中补回遗漏语义，并把结论写入语义修复留痕文档。
-- 可修改范围、禁止范围、自检输出目录和验证命令以 agent context 为准；不要修改 OHOS 源码树、原始 C++、requirements、DLD 或日志文件。replacement candidate/probe case plan 只能写 agent context 指定的 stable input 路径。
+- 必须打开 agent context 中的 `information_paths.file_role_audit`，专门检查是否有核心实现代码、public API 相关代码、或当前 cargo/OHOS 报错相关 C++ 文件被误判成 `test_only`；如果确认这种误判导致 Rust 漏掉可观察行为，不要改审计文件、requirements 或 RDS，不要镜像 C++ 文件结构，也不要为了分类结果新建同名 Rust 文件；要回看原始 C++、BUILD/compile 证据，在当前 Rust 产物中补回遗漏语义，并把结论写入语义修复留痕文档。
+- 可修改范围、禁止范围、自检输出目录和验证命令以 agent context 为准；不要修改 OHOS 源码树、原始 C++、requirements、RDS 或日志文件。replacement candidate/probe case plan 只能写 agent context 指定的 stable input 路径。
 - 如果语义报告明确要求 `thin_cxx_adapter`，允许在当前 Rust 项目根目录下创建 `c2rust_adapter/*.cpp`/`*.h`；adapter 必须保持很薄，只做 C++ ABI 到 Rust C ABI 的参数转换、调用和结果转换，不能把核心业务逻辑搬进 C++。
 - semantic_blockers_ledger.json、semantic_audit_manifest.json 和 semantic_audit_report.md 只能由 semantic-audit agent 写；repair agent 只能读取，不能改写这些文件来声明问题已修复。
 - 不要把 candidate、case plan 或 harness 写进 `replacement_validation_logs/repair_round_*`；这些目录是上一轮/本轮 gate 日志，只能写 stable replacement/probe 输入路径。
@@ -487,10 +497,12 @@ def build_legacy_generic_module_repair_prompt(
     context_path = _path_text(agent_context_path)
     return f"""你是本地通用 C++ 项目到 Rust 的修复 agent。你可以自己执行命令行查询、定位和编辑。
 
+{STRICT_TEST_ISOLATION}
+
 目标：
 - 直接修复当前工作目录中的最终 Rust 项目，让通用项目验收链路通过：`cargo check`、Semantic Audit Gate、unsafe refactor audit。
 - 本 profile 默认不运行 OHOS rustc、BUILD.gn replacement validation、probe、GN/ninja、gtest/ctest；但如果 agent context 显式提供 `current_gates.replacement_self_check_context_path`，replacement 定位也必须通过 `run_replacement_self_check` 受控 action，不要手写 GN/ninja/final gate 脚本。
-- 不要回修 requirements、DLD 或原始 C++。
+- 不要回修 requirements、RDS 或原始 C++。
 - 不要构造新的需求文档；最终正确性以 Rust 代码、原始 C++ 证据和编译反馈为准。
 - Rust 可以做结构重构，不要求 class、文件、helper 与 C++ 一一对应；但必须保持整仓源码能证明的外部可观察行为和功能语义一致。
 - 优先做简单直接的修复：use/mod/Cargo.toml、类型签名、所有权/生命周期、错误处理、缺失常量、状态更新顺序。
@@ -505,7 +517,7 @@ def build_legacy_generic_module_repair_prompt(
 - `repair_progress`：跨轮次极简进度摘要；第一屏先看它的 `phase`、`current_blocking_gate`、`actionable_repair_items`、`recommended_focus`、`last_round_changed_files` 和 `ineffective_attempts`。
 - `previous_repair_summary`：上一轮 repair 的精简摘要，包含 returncode、changed_files 和极短 stdout/stderr 尾部；完整 stdout/stderr/trajectory/diff 是 debug-only 日志，不在 agent context 中提供路径。
 - `semantic_repair_bundle.actionable_repair_items` 是本轮语义 repair 的唯一行动清单；`semantic_repair_bundle.non_actionable_residuals` 只记录 residual risk，不是 repair 任务。
-- 修复 semantic finding 时以 `current_gates.semantic_audit_report_path` 指向的 Markdown report 为主；`semantic_repair_bundle.actionable_repair_items` 只是结构化索引，只用于方便复制确定性的 qids、source_evidence 和 probe_paths，不能替代阅读完整 finding。
+- 修复 semantic finding 时以 `current_gates.semantic_audit_report_path` 指向的 Markdown report 为主；`semantic_repair_bundle.actionable_repair_items` 只是结构化索引，用于查找义务 ID、生产源码证据及验证说明，不能替代阅读完整 finding。
 - 如果 `semantic_repair_bundle.repair_root_cause_clusters` 非空，本轮必须按 root cause cluster 全量修复；先按 cluster id、影响 API、C++ 证据、Rust 证据和 rust_targets 制定一次性修改。
 - 如果 `semantic_repair_bundle.semantic_locked=true`，说明参考 semantic audit 没有开放语义 repair item；本轮只修 `repair_progress.current_blocking_gate` 指向的 compile 或 unsafe 问题。你修改 Rust 后，框架下一轮仍会重新运行 Semantic Audit Gate。
 - `current_gates.semantic_blockers_ledger_path`：如果 `blocking_summary.blocking_gates` 包含 `semantic_audit`，先读这个全局 ledger，只修 status=`open` 或 obligation status=`blocking_mismatch` 的项目；`blocked_external` 只读留痕。该 ledger 对 repair agent 是只读文件，禁止修改。
@@ -514,9 +526,9 @@ def build_legacy_generic_module_repair_prompt(
 - `root_cause_clusters[].repair_kind`：通用 profile 只接受 `rust_only` 为当前可直接修复目标；`thin_cxx_adapter`、`needs_external_binding` 只能在当前 Rust 写范围内有明确源码证据时处理，否则记录不可修条件，不要生成 OHOS adapter、BUILD.gn 或 replacement plan。
 - 如果 `current_gates.replacement_self_check_available=true`，说明本轮 context 配置了受控 replacement self-check。需要定位 replacement failure 时调用 JSON action：`{{"type":"run_replacement_self_check","context_path":"<current_gates.replacement_self_check_context_path>"}}`；不要把 agent context path 传给该 action，也不要手写 GN/ninja/final gate 脚本。
 - `current_gates.unsafe_refactor_audit`：语义已通过后才会出现的 unsafe 降低审计结果。若 `open_reducible_items` 非空，这些 item 是当前配置 gate 的修复合同。
-- `information_paths`：按需读取小型导航入口、requirements、瘦身 DLD agent index、ABI manifest、原始 C++ 项目根和仓库检索根；debug-only 大快照不会在 agent context 中提供路径。
+- `information_paths`：按需读取小型导航入口、requirements、RDS 设计索引、ABI manifest、原始 C++ 项目根和仓库检索根；debug-only 大快照不会在 agent context 中提供路径。
 - `information_paths.semantic_context_index`：小型语义导航入口；先看 `resolved_source_evidence` 的原始源码路径，再按 unit/file 短卡片打开必要 detail。
-- `information_paths.semantic_review_plan`：小型审计计划入口。通用整仓项目里 `external_required=0` 是正常的；此时围绕 `module_semantic_anchors`、ABI anchors、DLD unit anchors 检查。
+- `information_paths.semantic_review_plan`：小型审计计划入口。通用整仓项目里 `external_required=0` 是正常的；此时围绕 `module_semantic_anchors`、ABI anchors、RDS unit anchors 检查。
 - `verify_commands`：本地内循环验证入口；默认只运行 fast，它在通用 profile 下只包含 cargo check。不要手写其他 `cargo` 或 `rustc` 验证命令。
 - `write_policy`：硬约束，说明哪些路径可改、哪些路径绝对不能改、自检输出应放在哪里。
 
@@ -529,7 +541,7 @@ def build_legacy_generic_module_repair_prompt(
 - 如确需临时自定义验证命令，输出目录必须显式放在 `write_policy.agent_check_output_root` 下。
 - 必须先打开 `information_paths.repair_diagnostics_report` 或 `information_paths.repair_diagnostics_manifest`。
 - 必须打开 agent context 中的 `information_paths.file_role_audit`，检查是否有核心实现代码、public API 相关代码、或当前 cargo 报错相关 C++ 文件被误判成 `test_only`。
-- 可修改范围、禁止范围、自检输出目录和验证命令以 agent context 为准；不要修改原始 C++、requirements、DLD 或日志文件。
+- 可修改范围、禁止范围、自检输出目录和验证命令以 agent context 为准；不要修改原始 C++、requirements、RDS 或日志文件。
 - semantic_blockers_ledger.json、semantic_audit_manifest.json 和 semantic_audit_report.md 只能由 semantic-audit agent 写；repair agent 只能读取。
 - agent 自检输出目录只用于日志和中间二进制，不能放到 Rust 项目根目录或 rendered_artifacts 下面。
 - 框架会在你退出后统一重新运行 cargo check、Semantic Audit Gate 和 unsafe refactor audit；agent 自己运行的一键脚本只能作为调试参考。
@@ -547,7 +559,7 @@ def build_legacy_generic_module_repair_prompt(
 - Rust 项目根目录：{_path_text(rust_project_root)}
 - Cargo.toml：{_path_text(cargo_manifest)}
 - requirements：{_path_text(requirements_path)}
-- 瘦身 DLD agent index：{_path_text(dld_path)}
+- RDS 设计索引：{_path_text(dld_path)}
 - semantic trace：{_path_text(semantic_trace_path)}
 - agent check output root：{_path_text(agent_check_output_root)}
 - module id：{module_id or ""}
@@ -572,6 +584,8 @@ def build_semantic_check_prompt(
     semantic_target_dir = Path(semantic_report_path).expanduser().resolve().parent / "semantic_cargo_target"
     return f"""你是本地 Rust 迁移语义检查 agent。你可以自己执行命令行查询源码、运行检查和编辑 Rust 代码。
 
+{STRICT_TEST_ISOLATION}
+
 目标：
 - 检查最终 Rust 实现是否忠实保留原始 C++ 模块的语义功能。
 - 不要求 Rust 代码与 C++ 做结构级一一对应；Rust 可以重组 class、文件、模块、helper、ownership 和内部数据结构。
@@ -585,14 +599,14 @@ def build_semantic_check_prompt(
 - Rust 项目根目录：{_path_text(rust_project_root)}
 - Cargo.toml：{_path_text(cargo_manifest)}
 - requirements：{_path_text(requirements_path)}
-- 瘦身 DLD agent index：{_path_text(dld_path)}
+- RDS 设计索引：{_path_text(dld_path)}
 - 源码模块：{_path_text(cpp_module_root)}
 - OHOS / repository 全仓检索根：{_path_text(repository_search_roots)}
 - external interface manifest：{_path_text(external_interface_manifest)}
 
 工作流程：
 1. 先检查原始 C++ 的 public surface。
-   - 读取 public headers、source files、build files、IDL/interface files（如果存在）和相关 tests。
+   - 读取 public headers、source files、build files和 IDL/interface files（如果存在）。
    - 识别 public/exported functions、structs、classes、fields、typedefs、callbacks、macros、constants 和 feature-gated APIs。
    - 必须对每个 public/exported/uncertain symbol 做 exact identifier repository search，并在报告中记录 search pattern、search root、命中摘要。
    - 只有逐项搜索过 public/exported/uncertain symbol 后，才能声称“未发现外部使用”。
@@ -666,13 +680,12 @@ I. Build features and dependency behavior
 - build target exposure。
 - Rust features/dependencies 是否保持同样 enabled/disabled behavior。
 
-J. Test and usage evidence
-- 现有 C++ tests、mocks、fuzz、repository usage patterns。
-- tests 是否暗示源码中不明显的边界行为。
+J. Production usage evidence
+- 生产调用点、公开接口契约与构建配置所支持的边界行为。
 - 缺少 runtime evidence 时要记录 residual risk，不要静默忽略。
 
 工作方式：
-- 自己使用 `rg`、`sed`、`git diff` 等命令查证；需要判断外部可观察行为时，在全仓检索根下查询调用方、include、BUILD.gn 和测试引用。
+- 自己使用 `rg`、`sed`、`git diff` 等命令查证；需要判断外部可观察行为时，在生产源码中查询调用方、公开头文件和 BUILD.gn 引用。
 - 编译验证只使用下方指定的 `cargo check` 命令；不要手写其他 `cargo` 或 `rustc` 验证命令，尤其不要在 Rust 项目根目录/rendered_artifacts 中运行缺少 `--out-dir` 的 `rustc`。
 - 只依据实际 C++ 和 Rust 代码证据判断，不要猜测。
 - 只有 high-confidence blocking 问题才需要修改。
@@ -684,7 +697,7 @@ J. Test and usage evidence
 报告要求：
 - 报告可以是 JSON 或 Markdown，但必须写到指定路径。
 - 至少包含：
-  1. checked_files：C++ headers/sources/tests/build files、Rust files、repository search roots。
+  1. checked_files：C++ production sources, public headers, and build files、Rust files、repository search roots。
   2. repository_usage_evidence：每个 public/exported/uncertain symbol 的 exact search pattern、search root、命中数量、关键命中文件；如果没有这张表，不能声称无外部使用。
   3. boundary_contract_evidence：每个 FFI/dynamic symbol/callback/function pointer/extern struct 的 C++ signature、Rust representation、status、evidence。
   4. symbol_or_behavior_mapping：C++ contract/behavior、Rust implementation location、status、evidence。
@@ -733,18 +746,20 @@ def build_semantic_audit_prompt(
     )
     return f"""你是本地 Rust 迁移 semantic-audit agent。你只负责审计和报告，不修代码。
 
+{STRICT_TEST_ISOLATION}
+
 目标：
 - 对比 Rust 翻译结果与原始 C++ 证据，维护全局 semantic blockers ledger。
 - 使用 Obligation-guided Semantic Consistency Loop：外部接口是边界锚点，semantic obligation 是审计/验收单元，root cause cluster 是 repair 执行单元。
 - 只生成两个产物：全局 semantic_blockers_ledger.json 和 Markdown 审计报告。
-- 不修改 Rust、C++、requirements、DLD、BUILD.gn、candidate plan、probe harness 或日志。
+- 不修改 Rust、C++、requirements、RDS、BUILD.gn、candidate plan、probe harness 或日志。
 - 不运行 replacement validation、OHOS in-tree gate、ninja、gn gen、gtest/xts/dcts/acts/xdevice；允许并鼓励你在本轮自写 disposable semantic validation code 并运行它们辅助判断。
-- requirements、瘦身 DLD agent index、semantic_context_index、semantic_review_plan 和 interface_usage_index 只作为定位索引和查找线索，不能替代源码证据；语义等价判断必须回到原始 C++/headers/BUILD/GN defines/全仓调用点/consumer 用法和当前 Rust 源码，`equivalent` / `proved` 不能只基于中间产物摘要，`cpp_trace` 优先写原始源码/header 的具体 path:line 证据。
-- `semantic_context_index` 是小型导航入口：顶层包含 `resolved_source_evidence`、unit/file 短卡片、计数和 detail_path；先用 `resolved_source_evidence` 打开原始生产源码、public headers 和测试/示例用法，再按 `semantic_context_details/units`、`facts`、`source_inventory`、`symbols`、`relations` 查细节。
-- `semantic_review_plan` 是小型审计计划入口：顶层只有 external_required、module_semantic_anchors、ABI anchors、DLD unit anchors 的短卡片；`semantic_review_details/anchors` 保存完整 anchor 证据。
+- requirements、RDS 设计索引、semantic_context_index、semantic_review_plan 和 interface_usage_index 只作为定位索引和查找线索，不能替代源码证据；语义等价判断必须回到原始 C++/headers/BUILD/GN defines/生产调用点和当前 Rust 源码，`equivalent` / `proved` 不能只基于中间产物摘要，`cpp_trace` 优先写原始源码/header 的具体 path:line 证据。
+- `semantic_context_index` 是小型导航入口：顶层包含 `resolved_source_evidence`、unit/file 短卡片、计数和 detail_path；先用 `resolved_source_evidence` 打开原始生产源码和公开头文件，再按 `semantic_context_details/units`、`facts`、`source_inventory`、`symbols`、`relations` 查细节。
+- `semantic_review_plan` 是小型审计计划入口：顶层只有 external_required、module_semantic_anchors、ABI anchors、RDS unit anchors 的短卡片；`semantic_review_details/anchors` 保存完整 anchor 证据。
 - `usage manifest` 在本轮动态路径中指向小型 `interface_usage_index`：顶层只有 selected seed 短卡片、分类计数和 classification_index_paths；`interface_usage_details/items` 和 `classifications` 保存可按需打开的接口细节。完整 usage manifest、codegen contexts 和 stage snapshots 是 debug-only 内容，不提供给 agent。
 - 审计目标是 public observable semantic equivalence；Rust 可以重构内部 class、文件、helper、模块和数据结构，不要求与 C++ 结构一一对应。
-- 不要读取或引用 forwarded external semantic evaluation 的 comparison/result 日志作为修复依据；源码测试只能作为 API 用法和边界行为线索，不能把最终评估输出泄漏给修复链路。
+- 不要读取或引用 forwarded external semantic evaluation 的 comparison/result 日志作为修复依据。
 
 输出路径：
 - semantic_blockers_ledger.json：见文末“本轮动态路径”。
@@ -764,7 +779,7 @@ JSON 合法性硬约束：
 - 不要只在自然语言里声明 JSON 合法；必须实际写回 semantic_blockers_ledger.json。
 
 关键证据路径：
-- Rust 项目根目录、Cargo.toml、原始 C++ 模块、全仓检索根、requirements、瘦身 DLD agent index、semantic_context_index、semantic_review_plan、ABI manifest 和 usage manifest/interface_usage_index 的绝对路径见文末“本轮动态路径”。
+- Rust 项目根目录、Cargo.toml、原始 C++ 模块、全仓检索根、requirements、RDS 设计索引、semantic_context_index、semantic_review_plan、ABI manifest 和 usage manifest/interface_usage_index 的绝对路径见文末“本轮动态路径”。
 
 审计优先级：
 1. Public/exported API、extern/ABI/dlsym/dlopen/callback/function pointer/struct layout 边界。
@@ -793,13 +808,13 @@ Phase A: prior blocker/root cause/obligation re-evaluation
 Phase B: exhaustive translated-result mismatch discovery
 - Phase A 完成后，必须重新做一轮独立的新问题发现；这一条对 OHOS 和 generic profile 通用，不能只抽样 3-5 个 anchor。
 - 穷尽扫描最终 Rust 翻译结果：至少覆盖 Rust 项目根目录下 `src/**/*.rs`、`build.rs` 中会影响构建、链接或运行语义的内容，并跳过 `target/`、agent 日志、临时测试文件和非源码产物。
-- 先建立 coverage inventory：列出每个翻译模块、所有 Rust 函数/extern/static/const/类型布局/全局状态、公开入口，以及会影响公开入口或模块语义锚点的 private helper；再逐项映射到原始 C++/headers/BUILD/GN defines、semantic_context_index、semantic_review_plan、ABI manifest、usage evidence 或 DLD anchor。
+- 先建立 coverage inventory：列出每个翻译模块、所有 Rust 函数/extern/static/const/类型布局/全局状态、公开入口，以及会影响公开入口或模块语义锚点的 private helper；再逐项映射到原始 C++/headers/BUILD/GN defines、semantic_context_index、semantic_review_plan、ABI manifest、usage evidence 或 RDS anchor。
 - 对 inventory 中每个可观察 contract 都必须给出等价判断；优先覆盖 public API，但不能漏掉会影响 public API 或模块语义锚点的 private helper、状态机、allocator/free、init/reset/update/clean 生命周期、buffer 长度/capacity、copy loop、索引边界、错误码/out-param、常量/static 初始化、条件编译、回调/function table、依赖调用/FFI/shim。
 - 如果某个 Rust 翻译项找不到对应 C++/anchor 证据，不能静默跳过：若它会影响外部可观察行为，标为 `open` 或 `blocked_external`；若确认无外部影响，计入 `coverage_summary.reviewed_non_observable`。
 - 如果发现 high-confidence mismatch，必须按共同根因归并 root cause clusters；不要人为限制数量，必须覆盖本轮发现的全部 `open` / `blocked_external` root cause。同根因问题不得拆成多个 cluster。
 - `uncertain` 只能写入 `residual_risks` 或非阻断说明，不得阻断 gate，也不得要求 repair agent 猜修。
 - Residual downgrade guard：`residual_risks` 只能用于完成指定源码/anchor/usage 搜索后仍无法建立外部可观察 contract、或无法证明 Rust 当前行为存在差异的区域；不能用于已证实的 public-observable mismatch。
-- 如果存在任一确定证据，禁止写 residual，必须写 `blocking_mismatch` 或 `blocked_external`：C++ header/public/exported API 声明存在但 Rust 没有等价 public entry 或可达实现；原测试/示例/consumer usage、semantic_review_plan、ABI anchor 或 DLD anchor 明确调用或依赖该行为；Rust 返回值、错误码、out/ref 参数、panic/unwrap、状态副作用、资源生命周期、callback/FFI 行为与 C++ 证据冲突；缺失项在当前 Rust 写范围内可修复。
+- 如果存在任一确定证据，禁止写 residual，必须写 `blocking_mismatch` 或 `blocked_external`：C++ header/public/exported API 声明存在但 Rust 没有等价 public entry 或可达实现；生产调用方用法、semantic_review_plan、ABI anchor 或 RDS anchor 明确调用或依赖该行为；Rust 返回值、错误码、out/ref 参数、panic/unwrap、状态副作用、资源生命周期、callback/FFI 行为与 C++ 证据冲突；缺失项在当前 Rust 写范围内可修复。
 - 每条 residual 必须写明已搜索的 evidence class 或路径、缺少哪类证据、为什么不满足 blocker 条件；不能把“已经有证据的缺失/不等价”降级成 residual。
 - 如果没有新 blocker，Markdown report 必须写明 coverage inventory 的数量摘要和已扫描范围，而不是只列少量 anchor。
 - 只有 Phase A 已复核、Phase B 已完成，且没有 `open` / `blocked_external` blocker 或 obligation 时，verdict 才能写 `accepted` 或 `accepted_with_residual_risks`。
@@ -809,14 +824,14 @@ Phase B: exhaustive translated-result mismatch discovery
 
 Phase C: self-written semantic validation while judging obligations
 - Phase B 中形成等价判断时，同步为关键 public observable contract 自己写最小验证代码并运行；不要满足于只读代码推理。
-- 自写测试、脚本、临时程序和日志只能写入 `semantic_self_tests_dir`；不要修改 Rust 翻译产物、原始 C++、requirements、DLD、BUILD/GN 或其他输入。
+- 自写测试、脚本、临时程序和日志只能写入 `semantic_self_tests_dir`；不要修改 Rust 翻译产物、原始 C++、requirements、RDS、BUILD/GN 或其他输入。
 - 针对每条重要 obligation，优先尝试用小输入验证 `success_behavior`、`error_boundary_behavior`、`state_resource_behavior` 或 `public_contract_coverage` 中最关键的观察点；一个测试可以覆盖多个 obligation，但 ledger 必须用 `obligation_ids` 标清对应关系。
 - 测试应尽量直接对比原始 C++ 行为和当前 Rust 行为；如果更小的单侧验证已经足以支撑某个边界判断，也要在 `conclusion` 中写清楚观察含义。
 - `result: "matched"` 只能在测试文件真实存在、命令真实跑过且退出成功时使用；不能把没跑或失败的自测写成 matched。
 - 如果测试结果支持一致，写 `result: "matched"`，并把观察结果反映到对应 `dimension_analysis`。
 - 如果测试发现不一致，写 `result: "mismatched"`，同时把对应 obligation 写成 `blocking_mismatch` 并归入 root cause cluster/blocker。
 - 如果一次验证无法形成结论，继续尝试缩小测试、换输入、降低依赖；努力后仍无法判断才写 `result: "inconclusive"`，且不能把 inconclusive 当作 proved。
-- 后续 continuation / JSON repair 会读取并复用 `semantic_self_tests_dir`；已有测试能复用就复用，需要时再补充更小测试。
+- 后续 continuation / JSON repair 可复用 `semantic_self_tests_dir` 中依据生产源码或规格独立编写的验证程序。
 
 报告规则：
 - 先读取已有 ledger；复查历史 blocker 后输出完整新 ledger，不要每轮从空白状态重新编号。
@@ -830,7 +845,7 @@ Phase C: self-written semantic validation while judging obligations
 - 对每个 obligation 必须写 C++ trace、Rust trace、adapter trace、consumer/anchor trace、coverage_status、status 和证据。status 只使用：`equivalent | redesigned_equivalent | blocking_mismatch | blocked_external`；证据不足写入 residual risks，不要用 uncertain 阻断。
 - `coverage_status` 只使用：`proved | partial | missing_cpp_trace | missing_rust_trace | missing_adapter_trace | missing_consumer_anchor | needs_external_binding`。
 - verdict 为 `accepted` 时，每个 obligation 的 `status` 必须是 `equivalent` 或 `redesigned_equivalent`，`coverage_status` 必须是 `proved`，且 `cpp_trace`、`rust_trace`、`adapter_trace`、`consumer_or_anchor_trace` 都必须是非空数组，`observable_contract` 必须是非空字符串，不能写成数组或对象；没有 adapter 时写明 `no adapter required: ...` 作为 adapter_trace 证据。
-- `consumer_or_anchor_trace` 必须指向外部 consumer、BUILD/GN/test usage、semantic_review_plan anchor、ABI anchor 或 DLD anchor 中至少一类确定证据；不能只写自然语言“已检查”。
+- `consumer_or_anchor_trace` 必须指向生产调用方、BUILD/GN 配置、semantic_review_plan anchor、ABI anchor 或 RDS anchor 中至少一类确定证据；不能只写自然语言“已检查”。
 - 必须输出 `ffi_contracts` 数组；没有 FFI/ABI/dlsym/callback/function-table 边界时写空数组。存在边界时每项必须写 `safety_status`，只允许：`opaque_handle_ok | thin_adapter_ok | by_value_trivial_ok | rejected_cpp_vtable | rejected_nontrivial_by_value | rejected_signature_mismatch | unknown`。
 - verdict 为 `accepted` 时，`ffi_contracts[].safety_status` 只能是 `opaque_handle_ok | thin_adapter_ok | by_value_trivial_ok`；任何 rejected/unknown 都必须导致 `rejected` 或 `accepted_with_residual_risks`。
 - 对所有 `blocking_mismatch` obligation 必须做 root cause 聚合：同一个初始化、常量、状态机、资源生命周期、function table、FFI boundary 或 dependency shim 问题导致的多条 mismatch 必须归到同一个 `root_cause_cluster_id`。
@@ -871,7 +886,7 @@ ledger JSON contract：
       "cpp_trace": ["path:line control-flow evidence"],
       "rust_trace": ["path:line current Rust control-flow evidence"],
       "adapter_trace": ["path:line adapter or no-adapter evidence"],
-      "consumer_or_anchor_trace": ["path:line consumer, BUILD, semantic_review_plan, ABI or DLD anchor evidence"],
+      "consumer_or_anchor_trace": ["path:line consumer, BUILD, semantic_review_plan, ABI or RDS anchor evidence"],
       "observable_contract": "one public-observable contract being checked",
       "dimension_analysis": {{
         "success_behavior": {{"verdict": "equivalent | redesigned_equivalent | proved | residual | not_applicable", "cpp_evidence": ["path:line"], "rust_evidence": ["path:line"], "reason": "compact reason"}},
@@ -1003,7 +1018,7 @@ Residual risk:
 - 原始 C++ 模块：{_path_text(cpp_module_root)}
 - OHOS / repository 全仓检索根：{_path_text(repository_search_roots)}
 - requirements：{_path_text(requirements_path)}
-- 瘦身 DLD agent index：{_path_text(dld_path)}
+- RDS 设计索引：{_path_text(dld_path)}
 - semantic_context_index：{_path_text(semantic_context_index)}
 - semantic_review_plan：{_path_text(semantic_review_plan)}
 - ABI manifest：{_path_text(abi_manifest)}
@@ -1049,18 +1064,19 @@ def build_generic_semantic_audit_prompt(
     )
     return f"""你是本地通用 C++ 项目到 Rust 迁移的 semantic-audit agent。你只负责审计和报告，不修代码。
 
+{STRICT_TEST_ISOLATION}
+
 目标：
 - 对比 Rust 翻译结果与原始 C++ 项目证据，维护全局 semantic blockers ledger。
 - 使用 Obligation-guided Semantic Consistency Loop：语义锚点是审计入口，semantic obligation 是审计/验收单元，root cause cluster 是 repair 执行单元。
 - 只生成两个产物：全局 semantic_blockers_ledger.json 和 Markdown 审计报告。
-- 不修改 Rust、C++、requirements、DLD、构建文件或日志。
+- 不修改 Rust、C++、requirements、RDS、构建文件或日志。
 - 不运行 OHOS replacement validation、OHOS in-tree gate、GN/ninja、probe、gtest/ctest；允许并鼓励你在本轮自写 disposable semantic validation code 并运行它们辅助判断。
-- requirements、瘦身 DLD agent index、semantic_context_index、semantic_review_plan 和 interface_usage_index 只作为定位索引和查找线索，不能替代源码证据；语义等价判断必须回到原始 C++/headers/compile_commands/构建配置/全仓调用点/测试或示例用法和当前 Rust 源码，`equivalent` / `proved` 不能只基于中间产物摘要，`cpp_trace` 优先写原始源码/header 的具体 path:line 证据。
-- `semantic_context_index` 是小型导航入口：顶层包含 `resolved_source_evidence`、unit/file 短卡片、计数和 detail_path；先用 `resolved_source_evidence` 打开原始生产源码、public headers 和测试/示例用法。
-- `semantic_review_plan` 是小型审计计划入口：顶层只有 external_required、module_semantic_anchors、ABI anchors、DLD unit anchors 的短卡片。
+- requirements、RDS 设计索引、semantic_context_index、semantic_review_plan 和 interface_usage_index 只作为定位索引和查找线索，不能替代源码证据；语义等价判断必须回到原始 C++/headers/compile_commands/构建配置/生产调用点和当前 Rust 源码，`equivalent` / `proved` 不能只基于中间产物摘要，`cpp_trace` 优先写原始源码/header 的具体 path:line 证据。
+- `semantic_context_index` 是小型导航入口：顶层包含 `resolved_source_evidence`、unit/file 短卡片、计数和 detail_path；先用 `resolved_source_evidence` 打开原始生产源码和公开头文件。
+- `semantic_review_plan` 是小型审计计划入口：顶层只有 external_required、module_semantic_anchors、ABI anchors、RDS unit anchors 的短卡片。
 - 通用整仓项目中 `external_required=0` 是正常情况；此时必须转向 `module_semantic_anchors` / `abi_anchors` / `dld_unit_anchors`，不能空跑。
 - 审计目标是 public observable semantic equivalence；Rust 可以重构内部 class、文件、helper、模块和数据结构，不要求与 C++ 结构一一对应。
-- 测试、示例和 fuzz 代码只能作为 API 用法和边界行为线索；本阶段不把它们当作 gate oracle。
 
 输出路径：
 - semantic_blockers_ledger.json：见文末“本轮动态路径”。
@@ -1103,13 +1119,13 @@ Phase A: prior blocker/root cause/obligation re-evaluation
 Phase B: exhaustive translated-result mismatch discovery
 - Phase A 完成后，必须重新做一轮独立的新问题发现；这一条对 OHOS 和 generic profile 通用，不能只抽样 3-5 个 anchor。
 - 穷尽扫描最终 Rust 翻译结果：至少覆盖 Rust 项目根目录下 `src/**/*.rs`、`build.rs` 中会影响构建、链接或运行语义的内容，并跳过 `target/`、agent 日志、临时测试文件和非源码产物。
-- 先建立 coverage inventory：列出每个翻译模块、所有 Rust 函数/extern/static/const/类型布局/全局状态、公开入口，以及会影响公开入口或模块语义锚点的 private helper；再逐项映射到原始 C++/headers/compile definitions、semantic_context_index、semantic_review_plan、ABI manifest、usage evidence 或 DLD anchor。
+- 先建立 coverage inventory：列出每个翻译模块、所有 Rust 函数/extern/static/const/类型布局/全局状态、公开入口，以及会影响公开入口或模块语义锚点的 private helper；再逐项映射到原始 C++/headers/compile definitions、semantic_context_index、semantic_review_plan、ABI manifest、usage evidence 或 RDS anchor。
 - 对 inventory 中每个可观察 contract 都必须给出等价判断；优先覆盖 public API，但不能漏掉会影响 public API 或模块语义锚点的 private helper、状态机、allocator/free、init/reset/update/clean 生命周期、buffer 长度/capacity、copy loop、索引边界、错误码/out-param、常量/static 初始化、条件编译、回调/function table、依赖调用/FFI/shim。
 - 如果某个 Rust 翻译项找不到对应 C++/anchor 证据，不能静默跳过：若它会影响外部可观察行为，标为 `open` 或 `blocked_external`；若确认无外部影响，计入 `coverage_summary.reviewed_non_observable`。
 - 如果发现 high-confidence mismatch，必须按共同根因归并 root cause clusters；不要人为限制数量，必须覆盖本轮发现的全部 `open` / `blocked_external` root cause。同根因问题不得拆成多个 cluster。
 - `uncertain` 只能写入 `residual_risks` 或非阻断说明，不得阻断 gate，也不得要求 repair agent 猜修。
 - Residual downgrade guard：`residual_risks` 只能用于完成指定源码/anchor/usage 搜索后仍无法建立外部可观察 contract、或无法证明 Rust 当前行为存在差异的区域；不能用于已证实的 public-observable mismatch。
-- 如果存在任一确定证据，禁止写 residual，必须写 `blocking_mismatch` 或 `blocked_external`：C++ header/public/exported API 声明存在但 Rust 没有等价 public entry 或可达实现；原测试/示例/consumer usage、semantic_review_plan、ABI anchor 或 DLD anchor 明确调用或依赖该行为；Rust 返回值、错误码、out/ref 参数、panic/unwrap、状态副作用、资源生命周期、callback/FFI 行为与 C++ 证据冲突；缺失项在当前 Rust 写范围内可修复。
+- 如果存在任一确定证据，禁止写 residual，必须写 `blocking_mismatch` 或 `blocked_external`：C++ header/public/exported API 声明存在但 Rust 没有等价 public entry 或可达实现；生产调用方用法、semantic_review_plan、ABI anchor 或 RDS anchor 明确调用或依赖该行为；Rust 返回值、错误码、out/ref 参数、panic/unwrap、状态副作用、资源生命周期、callback/FFI 行为与 C++ 证据冲突；缺失项在当前 Rust 写范围内可修复。
 - 每条 residual 必须写明已搜索的 evidence class 或路径、缺少哪类证据、为什么不满足 blocker 条件；不能把“已经有证据的缺失/不等价”降级成 residual。
 - 如果没有新 blocker，Markdown report 必须写明 coverage inventory 的数量摘要和已扫描范围，而不是只列少量 anchor。
 - 只有 Phase A 已复核、Phase B 已完成，且没有 `open` / `blocked_external` blocker 或 obligation 时，verdict 才能写 `accepted` 或 `accepted_with_residual_risks`。
@@ -1117,14 +1133,14 @@ Phase B: exhaustive translated-result mismatch discovery
 
 Phase C: self-written semantic validation while judging obligations
 - Phase B 中形成等价判断时，同步为关键 public observable contract 自己写最小验证代码并运行；不要满足于只读代码推理。
-- 自写测试、脚本、临时程序和日志只能写入 `semantic_self_tests_dir`；不要修改 Rust 翻译产物、原始 C++、requirements、DLD、构建文件或其他输入。
+- 自写测试、脚本、临时程序和日志只能写入 `semantic_self_tests_dir`；不要修改 Rust 翻译产物、原始 C++、requirements、RDS、构建文件或其他输入。
 - 针对每条重要 obligation，优先尝试用小输入验证 `success_behavior`、`error_boundary_behavior`、`state_resource_behavior` 或 `public_contract_coverage` 中最关键的观察点；一个测试可以覆盖多个 obligation，但 ledger 必须用 `obligation_ids` 标清对应关系。
 - 测试应尽量直接对比原始 C++ 行为和当前 Rust 行为；如果更小的单侧验证已经足以支撑某个边界判断，也要在 `conclusion` 中写清楚观察含义。
 - `result: "matched"` 只能在测试文件真实存在、命令真实跑过且退出成功时使用；不能把没跑或失败的自测写成 matched。
 - 如果测试结果支持一致，写 `result: "matched"`，并把观察结果反映到对应 `dimension_analysis`。
 - 如果测试发现不一致，写 `result: "mismatched"`，同时把对应 obligation 写成 `blocking_mismatch` 并归入 root cause cluster/blocker。
 - 如果一次验证无法形成结论，继续尝试缩小测试、换输入、降低依赖；努力后仍无法判断才写 `result: "inconclusive"`，且不能把 inconclusive 当作 proved。
-- 后续 continuation / JSON repair 会读取并复用 `semantic_self_tests_dir`；已有测试能复用就复用，需要时再补充更小测试。
+- 后续 continuation / JSON repair 可复用 `semantic_self_tests_dir` 中依据生产源码或规格独立编写的验证程序。
 
 报告规则：
 - 先读取 semantic_review_plan；它是本轮软审计计划，不是独立 gate。不要从零扫描所有 public header 来决定审计入口。
@@ -1133,7 +1149,7 @@ Phase C: self-written semantic validation while judging obligations
 - 每条 obligation 尽量写 `seed_ids`，对应 semantic_review_plan 中被检查的 seed；如果某个 seed 证据不足，不要仅因未覆盖而 rejected，写入 residual risks。
 - 每个 obligation 只覆盖一个 public API 或一个模块语义锚点与一个语义维度；不要写“检查整个项目”这种不可验收义务。
 - 对每个 obligation 必须写 C++ trace、Rust trace、adapter trace、consumer/anchor trace、coverage_status、status 和证据。没有 adapter 时写明 `no adapter required: generic profile`。
-- `consumer_or_anchor_trace` 必须指向外部 consumer、测试/示例 usage、semantic_review_plan anchor、ABI anchor 或 DLD anchor 中至少一类确定证据。
+- `consumer_or_anchor_trace` 必须指向生产调用方、构建配置、semantic_review_plan anchor、ABI anchor 或 RDS anchor 中至少一类确定证据。
 - 必须输出 `ffi_contracts` 数组；没有 FFI/ABI/callback/function-table 边界时写空数组。
 - 对所有 `blocking_mismatch` obligation 必须做 root cause 聚合。
 - `root_cause_clusters` 是 repair agent 的执行视图；每个 cluster 必须列出受影响 obligations、C++ 根因证据、Rust 根因证据和具体 repair strategy。
@@ -1166,7 +1182,7 @@ ledger JSON contract：
       "cpp_trace": ["path:line control-flow evidence"],
       "rust_trace": ["path:line current Rust control-flow evidence"],
       "adapter_trace": ["no adapter required: generic profile"],
-      "consumer_or_anchor_trace": ["path:line usage, semantic_review_plan, ABI or DLD anchor evidence"],
+      "consumer_or_anchor_trace": ["path:line usage, semantic_review_plan, ABI or RDS anchor evidence"],
       "observable_contract": "one public-observable contract being checked",
       "dimension_analysis": {{
         "success_behavior": {{"verdict": "equivalent | redesigned_equivalent | proved | residual | not_applicable", "cpp_evidence": ["path:line"], "rust_evidence": ["path:line"], "reason": "compact reason"}},
@@ -1227,7 +1243,7 @@ ledger JSON contract：
 - 原始 C++ 项目根：{_path_text(cpp_module_root)}
 - repository 全仓检索根：{_path_text(repository_search_roots)}
 - requirements：{_path_text(requirements_path)}
-- 瘦身 DLD agent index：{_path_text(dld_path)}
+- RDS 设计索引：{_path_text(dld_path)}
 - semantic_context_index：{_path_text(semantic_context_index)}
 - semantic_review_plan：{_path_text(semantic_review_plan)}
 - ABI manifest：{_path_text(abi_manifest)}
@@ -1255,6 +1271,8 @@ def build_replacement_plan_prompt(
     token = str(agent_done_token).strip() or "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
     return f"""你是本地 OHOS replacement plan 分析 agent。你只负责生成候选 plan，不负责证明通过。
 
+{STRICT_TEST_ISOLATION}
+
 背景：
 - 当前已有 Rust in-tree build gate 只能证明 Rust crate 可以作为临时 OHOS Rust target 单独编译。
 - 我们现在需要为后续 replacement gate 准备 plan：你负责读取 BUILD/ninja 证据并写出可落地的精确临时 edit。
@@ -1269,7 +1287,7 @@ def build_replacement_plan_prompt(
 你的具体任务：
 1. 阅读上下文 JSON：{_path_text(context_path)}
 2. 阅读当前规则 discovery：{_path_text(discovery_path)}
-3. 按需读取 OHOS BUILD.gn、.gni、C++ headers/sources、tests、requirements 和瘦身 DLD agent index。
+3. 按需读取 OHOS BUILD.gn、.gni、C++ 公开头文件和生产源码、requirements 和RDS 设计索引。
 4. 找出最可能作为 replacement 边界的原 target label、需要写入临时 BUILD.gn 的完整文本替换，以及必须构建的 ninja target。
 5. 输出 `build_edits` + `build_targets` exact-edit plan；不要退回旧的 `consumer_targets` + `link_proofs` 规则连接计划。
 6. 把候选 replacement plan 写到：{_path_text(candidate_output_path)}
@@ -1285,11 +1303,11 @@ def build_replacement_plan_prompt(
 - 原 C++ module root：{_path_text(module_root)}
 - Rust rendered root：{_path_text(rendered_root)}
 - requirements：{_path_text(requirements_path)}
-- 瘦身 DLD agent index：{_path_text(dld_path)}
+- RDS 设计索引：{_path_text(dld_path)}
 - repository search roots：{_path_text(repository_search_roots)}
 
 硬约束：
-- 禁止修改 OHOS 源码树、原始 C++、Rust rendered_artifacts、requirements、瘦身 DLD agent index、BUILD.gn、.gni。
+- 禁止修改 OHOS 源码树、原始 C++、Rust rendered_artifacts、requirements、RDS 设计索引、BUILD.gn、.gni。
 - 禁止运行 ninja、gn gen、gtest、hdc、QEMU 或其他重型验证命令。
 - 你可以用 `rg`、`sed`、`find`、`python3` 读取和分析文件。
 - 推荐优先使用上下文 JSON 的 `tools.read_only_helper`，它只读输出 JSON，不会修改 OHOS 树。
@@ -1315,7 +1333,7 @@ def build_replacement_plan_prompt(
   ],
   "build_targets": [
     "path/to/module:replacement_target",
-    "path/to/test:consumer_target"
+    "path/to/production:consumer_target"
   ],
   "replacement_coverage": {{
     "coverage_mode": "full_module | partial_module | facade_only",
@@ -1339,7 +1357,7 @@ def build_replacement_plan_prompt(
 - `build_edits[].new_text` 必须是完整替换文本，包含必要 import、target block、deps 改向、adapter/Rust target 定义等所有内容。
 - 如果需要引用 Rust crate 或 C++ adapter 文件，统一引用被编辑 BUILD.gn 所在目录下的 `.c2rust_replacement_gate/<stable_name>/...`；框架会复制 `rendered_root` 的全部文本 artifacts 到这个 staging 目录。不要引用 `/tmp`、output 目录、agent 工作目录或手动 copy 的路径。
 - 如果 C/C++ adapter 需要调用 Rust C ABI，必须把框架 companion target 作为真实 dep 链接进去：staging 名为 `<stable_name>` 时优先写 `":c2rust_<stable_name>_static_ffi"`，跨目录时写绝对 label `//path/to/.c2rust_replacement_gate/<stable_name>:c2rust_<stable_name>_static_ffi`。不要自己写 `ohos_cargo_crate`、不要只写 build-order-only 依赖。
-- `build_targets` 必须是 ninja 可直接构建的 target 文本，例如 `foundation/demo:demo_test` 或 `build.ninja` 之外的具体 target。
+- `build_targets` 必须是 ninja 可直接构建的 target 文本，例如 `foundation/module:product_target` 或 `build.ninja` 之外的具体 target。
 - `replacement_coverage` 必须描述模块覆盖面，不能省略。
 - `replacement_coverage.coverage_mode` 只有在替换了原模块全部生产源码时才能写 `full_module`；只替换 facade、adapter、单个 helper、consumer 入口或保留部分 C++ 实现时必须写 `partial_module` 或 `facade_only`，final gate 会拒绝模块级 accepted。
 - `replacement_coverage.original_sources` 必须列出原 target/module 的生产 C/C++ 源文件；`replaced_sources` 必须覆盖所有 original_sources；`retained_sources` 在 `full_module` 下必须为空。
@@ -1348,7 +1366,7 @@ def build_replacement_plan_prompt(
 - `original_target_label` 必须是真实存在的 GN label，指向原 C++ 模块的实现 target。
 - `consumer_targets` 和 `link_proofs` 必须写空列表；连接关系由 exact `new_text` 和 `build_targets` 表达，gate 不再猜测。
 - `product_targets` 只填写能从 BUILD/产品配置中明确确认的 target；不确定就留空。
-- `runtime_commands` 只填写已有测试或运行入口能明确支持的命令；每项必须是包含 `runner` 和 `command` 字段的 object，不确定就留空。
+- `runtime_commands` 只填写生产运行入口能明确支持的命令；每项必须是包含 `runner` 和 `command` 字段的 object，不确定就留空。
 - `proof_required` 至少包含 `graph` 和 `link`；只有有真实 runtime 入口时才加入 `runtime`。
 
 self-check 诊断处理原则：
@@ -1360,12 +1378,12 @@ self-check 诊断处理原则：
 - 不要为了让 self-check 过而删除 consumer、跳过真实 target、改成空 target、弱化 replacement 边界或伪造 build_targets。
 
 判定原则：
-- 多个候选 target 时，优先选择被测试、上游 target 或 public header 使用证据支持的实现 target。
+- 多个候选 target 时，优先选择有生产调用方或公开头文件证据支持的实现 target。
 - 如果只找到内部 helper target，不要把它当成 replacement 边界。
-- 如果 helper 的 `linked-consumers` 给出了 test/product link target，只用它辅助选择 `build_targets` 和 exact `new_text`，不要转写成 `link_proofs`。
+- 如果 helper 的 `linked-consumers` 给出了符合隔离要求的生产 link target，只用它辅助选择 `build_targets` 和 exact `new_text`，不要转写成 `link_proofs`。
 - 如果上下文 JSON 已包含 `linked_consumer_hints` 或上一轮 replacement validation 中的 ninja 摘要，优先复用这些真实输出，不要重复猜测 target。
 - 如果 original target 摘要显示 rule 是 `stamp`，且 normal inputs 是 `.o` 文件，只把这些信息用于选择 exact BUILD/GN edit 和 `build_targets`；不要写 proof 字段。
-- 如果没有 consumer/test target，仍可给出最强候选，但该候选会保持 unproven/rejected，不能冒充 validated replacement plan。
+- 如果没有生产 consumer target，仍可给出最强候选，但该候选会保持 unproven/rejected，不能冒充 validated replacement plan。
 - 你的候选会被规则 validator 重新打开 BUILD.gn 检查；不存在的 target、未引用原 target 的 consumer、格式错误都会被拒绝。
 """
 
@@ -1391,11 +1409,12 @@ def build_probe_behavior_harness_prompt(
     plan_path = plan_output_path or Path(harness_output_path).with_name("probe_case_plan.json")
     return f"""你是本地 OHOS probe harness 生成 agent。你只负责生成可运行 probe，不负责宣布通过。
 
+{STRICT_TEST_ISOLATION}
+
 背景：
 - Build Replacement Gate 已负责证明 Rust 产物能替换进 OHOS 并链接真实 consumer。
 - 现在需要 Probe Behavior Equivalence Gate：在 baseline slot 上运行原 C++，在 replacement slot 上运行替换后的 Rust，用同一组真实输入得到结构化 observation JSON，再由固定脚本做确定性比较。
-- 禁止复用现有 OHOS 测试代码、gtest/xts/dcts/acts/xdevice 测试二进制或测试源码作为 oracle；这些测试后续要独立衡量翻译质量，不能被当前 harness 偷用。
-- 你可以读取现有测试了解 API 用法，但必须自己定义新的最小 probe case plan；不要从零编写完整 harness、BUILD.gn、runner，也不要手写或修补派生的 `probe_harness_spec.json`。
+- 根据生产源码和规格定义新的最小 probe case plan；不要从零编写完整 harness、BUILD.gn、runner，也不要手写或修补派生的 `probe_harness_spec.json`。
 - 框架会把 `ohos_probe_case_plan_v1` 物化为 `ohos_probe_harness_v1`，生成临时 OHOS probe executable、BUILD.gn 和固定 runner，确保 observation 是合法 JSON，并由最终 gate 做确定性比较。
 - 确定性配套由框架负责：probe target 注入、BUILD.gn 片段、baseline/replacement 双 slot 构建、运行、stdout JSON 提取、volatile path 归一化、树恢复和失败 brief 都由 gate 完成。你只写测试意图和最少 probe 语义代码。
 - 最终判断只由固定脚本完成；你的自然语言说明、日志或自述不能作为语义等价证明。
@@ -1404,7 +1423,7 @@ def build_probe_behavior_harness_prompt(
 1. 先读取上下文 JSON：{_path_text(context_path)}
 2. 使用辅助工具摘要模块证据，重点读取输出里的 `safe_probe_candidates`：
    `python3 {_path_text(helper_tool_path)} summarize --module-root {_path_text(module_root)} --rendered-artifact-root {_path_text(rendered_root)} --candidate {_path_text(candidate_path)} --requirements {_path_text(requirements_path)} --dld {_path_text(dld_path)} --ohos-root {_path_text(ohos_source_root)}`
-3. 阅读 module BUILD.gn、公开头文件、consumer 调用点、requirements、瘦身 DLD agent index 和 Rust rendered artifacts。
+3. 阅读 module BUILD.gn、公开头文件、生产调用点、requirements、RDS 设计索引 和 Rust rendered artifacts。
 4. 优先覆盖 semantic audit report / ledger 中列出的明确语义差异、root cause cluster 和 residual risk，尤其是返回值、错误码、out/ref 参数、空输入、失败重试、状态副作用和 callback。
 5. 把轻量 case plan 写到：{_path_text(plan_path)}
 6. 写完后不要运行 materializer、不要写 harness spec；框架会在你结束后从 case plan 派生 `{_path_text(harness_output_path)}` 并运行最终 gate。
@@ -1419,16 +1438,15 @@ def build_probe_behavior_harness_prompt(
 - probe case plan：{_path_text(plan_path)}
 - materialized harness spec（框架派生只读输出，不要写）：{_path_text(harness_output_path)}
 - requirements：{_path_text(requirements_path)}
-- 瘦身 DLD agent index：{_path_text(dld_path)}
+- RDS 设计索引：{_path_text(dld_path)}
 - helper tool：{_path_text(helper_tool_path)}
 - final gate：{_path_text(final_gate_path)}
 
 硬约束：
-- 不要永久修改 OHOS 源码树、BUILD.gn、.gni、requirements、瘦身 DLD agent index 或 Rust rendered_artifacts。
+- 不要永久修改 OHOS 源码树、BUILD.gn、.gni、requirements、RDS 设计索引 或 Rust rendered_artifacts。
 - 不要运行最终 replacement validation gate；它由框架在你结束后统一运行。
-- 不要使用现有测试命令、测试源码、gtest/xts/dcts/acts/xdevice 作为 oracle。
 - 只写 `ohos_probe_case_plan_v1` 的 declarative `probe.kind=generated_executable`；不要写 `command`、`baseline_command`、`replacement_command`、`./probe_xxx`、`hdc shell` 或未构建二进制命令。
-- 必须优先复制上下文或 summarize 输出的 `safe_probe_candidates.recommended_cases`；复制时保留 `source_candidate_id`，不要改写其中的 `probe.program`、`include_dirs` 或 `defines`。这是框架可验证的可信来源。
+- 只使用来自生产源码和规格的候选，优先复制上下文或 summarize 输出的 `safe_probe_candidates.recommended_cases`；复制时保留 `source_candidate_id`，不要改写其中的 `probe.program`、`include_dirs` 或 `defines`。这是框架可验证的可信来源。
 - 只有 `recommended_cases` 为空时，才从 `safe_probe_candidates.candidates` 里选择 `probe_safety.recommended=true` 的候选，并复制 `suggested_probe` 或 `suggested_program`；不要从整片头文件中自由发明复杂 case。
 - 如果上下文或 summarize 输出提供 `default_probe_deps`，generated probe 可以省略 `probe.deps`；框架会把默认 replacement target 依赖补入派生 BUILD.gn。不要为了补 deps 去推断复杂 GN 连接。
 - 如果候选带有 `param_set_or_domain_constant_risk`、`callback_or_function_pointer`、`requires_object_construction` 或 `non_primitive_value_param`，默认跳过；只有源码中已明确给出最小初始化值且你能引用具体路径/行号时才可使用。

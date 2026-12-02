@@ -19,6 +19,7 @@ from framework.agentic_codegen.mini_swe import (
     _utc_now,
     _write_workspace_diff,
 )
+from framework.agentic_codegen.prompts import STRICT_TEST_ISOLATION
 from framework.io import OpenAICompatibleJsonClient
 from framework.serialization import stable_json_dumps
 
@@ -69,7 +70,7 @@ _SYSTEM_PROMPT = """你是本地 C++ 到 Rust repair agent。只能返回 JSON o
 - run_replacement_self_check 只在 replacement plan context 提供 self_check 配置时可用；它会运行受控 replacement validation，并把 preflight/build/probe 诊断和 gate_failure_brief 返回给你。
 - run_parallel_repair_plan 会读取 repair plan JSON，为每个 task 启动一个 repair subagent，并在所有 subagent 结束后返回 result/log/diff 路径。plan 校验失败会作为 observation 返回，请修正 plan 后重新调用。
 - 认为任务完成时使用 finish；不要把完成 token 写进普通文件。
-"""
+""" + STRICT_TEST_ISOLATION
 
 
 class OpenAIRepairRunner:
@@ -1080,7 +1081,7 @@ def _forbidden_write_observation(
         "error": str(exc),
         "allowed_write_roots": [str(root) for root in write_roots],
         "allowed_write_paths": [str(path) for path in allowed_write_paths],
-        "repair_hint": "不要修改 OHOS 原始源码或 requirements/DLD；请改 Rust rendered_artifacts、c2rust_adapter 或稳定 replacement candidate 输入。",
+        "repair_hint": "不要修改 OHOS 原始源码、需求或 RDS；请改 Rust rendered_artifacts、c2rust_adapter 或稳定 replacement candidate 输入。",
     }
 
 
@@ -1241,13 +1242,13 @@ def _build_subrepair_task(
 Read the task JSON, current agent context, semantic report, and relevant source files. Implement the required behavior in the current Rust project.
 If local design choices are left to you, read the source evidence, current Rust code, and relevant callers/callees until the behavior is clear, then implement the complete repair; do not finish with only a plan.
 
-Focus on this task's QIDs and target files. Other subagents may modify the same workspace in parallel, so verification errors may come from their in-progress changes. If a verification error is outside your assigned task and you have evidence it was not caused by your changes, do not fix it. Only edit outside target_files when required by this task.
+Focus on this task's obligation IDs and target files. Other subagents may modify the same workspace in parallel, so verification errors may come from their in-progress changes. If a verification error is outside your assigned task and you have evidence it was not caused by your changes, do not fix it. Only edit outside target_files when required by this task.
 
 Repair for source-level functional equivalence, not mechanical C++ structure copying. Prefer stable, Rust-native designs that preserve behavior, data format, error behavior, state transitions, and public API intent.
 
-If source_evidence is relative, open it under the C++ source root before editing.
+Resolve relative production source evidence under the C++ source root before editing.
 
-If probe_paths are provided, after your fix run or adapt all task-relevant probes. If they cannot run because of compile, path, dependency, or task-scope blockers, state the concrete blocker in finish. Passing probes does not replace the next semantic audit.
+Use only checks independently derived from production sources or specifications. Reuse a validator-generated check only when its provenance meets that rule. Report any verification blocker in finish. Passing a local check does not replace the next semantic audit.
 
 Use run_verify / verify_commands.fast for compile verification. Do not run cargo check directly as proof.
 
@@ -1285,7 +1286,7 @@ def _source_roots_prompt_block(context_path: Path | None) -> str:
                 "- Use OHOS source roots as read-only evidence for external calls, shared constants, interfaces, adapters, and production dependencies.",
                 "- Preserve the target module's external call relationship when the C++ source calls external production code.",
                 "- Do not reimplement external OHOS production logic inside the current Rust module unless that logic is actually implemented by the target module source.",
-                "- If a QID depends on an external utility, constant, interface, or production helper, first find the real C++ definition to understand the call contract, then fix the Rust target module to call or represent that contract correctly.",
+                "- If an obligation depends on an external utility, constant, interface, or production helper, first find the real C++ definition to understand the call contract, then fix the Rust target module to call or represent that contract correctly.",
             ]
         )
     return "\n".join(lines)

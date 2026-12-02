@@ -1,8 +1,12 @@
 # Req2Rust
 
-Req2Rust is a requirements-guided agent harness for project-level C++-to-Rust migration. This repository provides the refinement harness runner, paper evaluation scripts, compact paper result tables, and final translated Rust crate sources evaluated in the paper.
+Req2Rust is a requirements-guided agent harness for project-level C++-to-Rust migration.
 
-The refinement harness treats a Rust crate as an executable state: it invokes compiler, semantic, and unsafe-reduction validators, feeds structured validation reports to the refinement agent, and records the repair trajectory and final check status.
+## Artifact Scope
+
+The automated Stage 1–2 requirement and design synthesis modules are currently maintained internally under ongoing industry collaborations and intellectual property agreements. This repository releases the Stage 3 refinement agent runner, the translated Rust crates for all 12 benchmark subjects across Req2Rust and Claude Code, evaluation scripts, and complete paper result tables.
+
+The released runner starts with `cargo check`. When repair runs, the agent uses compiler diagnostics and any supplied semantic or unsafe-reduction reports to refine the crate. The runner then verifies compilation with a final `cargo check`.
 
 ## Repository Layout
 
@@ -60,7 +64,7 @@ python3 scripts/run_post_repair_smoke.py --reset
 
 ## Paper Results Summary
 
-- **RQ1 (General Open-Source Projects):** Across seven projects, Req2Rust compiles 7/7 crates and passes 193/210 behavioral checks (91.9%), compared with 146/210 (69.5%) for the Claude Code baseline.
+- **RQ1 (General Open-Source Projects)** — Across seven projects, Req2Rust compiles 7/7 crates and reaches a behavioral pass rate of 91.9%, compared with 69.5% for Claude Code.
 - **RQ2 (OpenHarmony System Modules):** Across five system modules, Req2Rust compiles 5/5 crates and reaches an equal-weighted module-average test pass rate of 87.9%, compared with 45.4% for Claude Code.
 - **RQ3 (Specifications & Refinement Validators):** Across the seven general projects, MRS/RDS artifacts achieve 100.0% (543/543) forward obligation allocation and 95.9% (419/437) unit-level backward traceability. Validator ablation results:
 
@@ -68,7 +72,7 @@ python3 scripts/run_post_repair_smoke.py --reset
 | --- | ---: | ---: | ---: |
 | Full Req2Rust | 7/7 | 91.9% | 1.78% |
 | No semantic validator | 7/7 | 28.1% | 1.32% |
-| Before unsafe reduction | 7/7 | 91.9% | 5.00% |
+| Before unsafe reduction | 7/7 | 91.9% | 4.99% |
 | Initial Rust only | 0/7 | 0.0% | 3.34% |
 
 Verify all reported numbers locally:

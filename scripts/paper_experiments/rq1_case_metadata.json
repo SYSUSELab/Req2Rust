@@ -1,0 +1,1906 @@
+{
+  "bitsery": [
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00482__022",
+      "source_file": "adapter.cpp",
+      "line": 482,
+      "macro": "TYPED_TEST",
+      "display_name": "OutputAll.CanBeMoveConstructedAndMoveAssigned",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00313__015",
+      "source_file": "adapter.cpp",
+      "line": 313,
+      "macro": "TYPED_TEST",
+      "display_name": "InputAll.SettingMultipleErrorsAlwaysReturnsFirstError",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "data_writing.cpp__L00063__002",
+      "source_file": "data_writing.cpp",
+      "line": 63,
+      "macro": "TYPED_TEST",
+      "display_name": "DataWriting.GetWrittenBytesCountReturnsActualBytesWritten",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00244__013",
+      "source_file": "adapter.cpp",
+      "line": 244,
+      "macro": "TEST",
+      "display_name": "InputStream.WhenAdapterErrorsIsDisabledThenReadingPastEndDoesntSetErrorAndDoesntReturnZero",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00221__012",
+      "source_file": "adapter.cpp",
+      "line": 221,
+      "macro": "TEST",
+      "display_name": "InputBuffer.WhenAdapterErrorsIsDisabledThenCanChangeAnyReadPositionAndReadsAsserts",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00341__017",
+      "source_file": "adapter.cpp",
+      "line": 341,
+      "macro": "TYPED_TEST",
+      "display_name": "InputAll.WhenAlignHasNonZerosThenInvalidDataError",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00053__001",
+      "source_file": "adapter.cpp",
+      "line": 53,
+      "macro": "TEST",
+      "display_name": "OutputBuffer.WhenSetWritePositionThenResizeUnderlyingBufferIfRequired",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "serialization_values.cpp__L00107__006",
+      "source_file": "serialization_values.cpp",
+      "line": 107,
+      "macro": "TEST",
+      "display_name": "SerializeValues.ValueSizeOverload4Byte",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00083__003",
+      "source_file": "adapter.cpp",
+      "line": 83,
+      "macro": "TEST",
+      "display_name": "OutputBuffer.CanWorkWithFixedSizeBuffer",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "serialization_bool.cpp__L00028__001",
+      "source_file": "serialization_bool.cpp",
+      "line": 28,
+      "macro": "TEST",
+      "display_name": "SerializeBooleans.BoolAsBit",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "serialization_values.cpp__L00039__001",
+      "source_file": "serialization_values.cpp",
+      "line": 39,
+      "macro": "TEST",
+      "display_name": "SerializeValues.IntegerTypes",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00592__027",
+      "source_file": "adapter.cpp",
+      "line": 592,
+      "macro": "TEST",
+      "display_name": "AdapterWriterMeasureSize.CorrectlyMeasuresBytesAndBitsSize",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00066__002",
+      "source_file": "adapter.cpp",
+      "line": 66,
+      "macro": "TEST",
+      "display_name": "OutputBuffer.WhenSettingCurrentPositionBeforeBufferEndThenWrittenBytesCountIsNotAffected",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00095__004",
+      "source_file": "adapter.cpp",
+      "line": 95,
+      "macro": "TEST",
+      "display_name": "InputBuffer.CorrectlySetsAndGetsCurrentReadPosition",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00110__005",
+      "source_file": "adapter.cpp",
+      "line": 110,
+      "macro": "TEST",
+      "display_name": "InputBuffer.WhenSetReadPositionOutOfRangeThenDataOverflow",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00122__006",
+      "source_file": "adapter.cpp",
+      "line": 122,
+      "macro": "TEST",
+      "display_name": "InputBuffer.WhenSetReadEndPositionOutOfRangeThenDataOverflow",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00131__007",
+      "source_file": "adapter.cpp",
+      "line": 131,
+      "macro": "TEST",
+      "display_name": "InputBuffer.WhenReadEndPositionIsNotSetThenReturnZeroAsBufferEndPosition",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00142__008",
+      "source_file": "adapter.cpp",
+      "line": 142,
+      "macro": "TEST",
+      "display_name": "InputBuffer.WhenReadEndPositionIsNotZeroThenDataOverflowErrorWillBeIgnored",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00159__009",
+      "source_file": "adapter.cpp",
+      "line": 159,
+      "macro": "TEST",
+      "display_name": "InputBuffer.WhenReadingPastReadEndPositionOrBufferEndThenReadPositionDoesntChange",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00178__010",
+      "source_file": "adapter.cpp",
+      "line": 178,
+      "macro": "TEST",
+      "display_name": "InputBuffer.WhenReaderHasErrorsThenSettingReadPosAndReadEndPosIsIgnoredAndGettingAlwaysReturnsZero",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00201__011",
+      "source_file": "adapter.cpp",
+      "line": 201,
+      "macro": "TEST",
+      "display_name": "InputBuffer.ConstDataForBufferAllAdapters",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00311__014",
+      "source_file": "adapter.cpp",
+      "line": 311,
+      "macro": "TYPED_TEST_SUITE",
+      "display_name": "InputAll.AdapterInputTypes",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "adapter.cpp__L00325__016",
+      "source_file": "adapter.cpp",
+      "line": 325,
+      "macro": "TYPED_TEST",
+      "display_name": "InputAll.CanBeMoveConstructedAndMoveAssigned",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "serialization_ext_value_range.cpp__L00102__005",
+      "source_file": "serialization_ext_value_range.cpp",
+      "line": 102,
+      "macro": "TEST",
+      "display_name": "SerializeExtensionValueRange.FloatUsingPrecisionConstraint1",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "brief_syntax.cpp__L00426__024",
+      "source_file": "brief_syntax.cpp",
+      "line": 426,
+      "macro": "TEST",
+      "display_name": "BriefSyntax.StdSmartPtr",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "serialization_ext_growable.cpp__L00138__004",
+      "source_file": "serialization_ext_growable.cpp",
+      "line": 138,
+      "macro": "TEST",
+      "display_name": "SerializeExtensionGrowable.MultipleSessionsReadOlderVersionData",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "serialization_ext_value_range.cpp__L00070__003",
+      "source_file": "serialization_ext_value_range.cpp",
+      "line": 70,
+      "macro": "TEST",
+      "display_name": "SerializeExtensionValueRange.IntegerPositive",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "serialization_ext_std_optional.cpp__L00080__003",
+      "source_file": "serialization_ext_std_optional.cpp",
+      "line": 80,
+      "macro": "TEST",
+      "display_name": "SerializeExtensionStdOptional.AlignAfterStateWriteRead",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "serialization_container.cpp__L00200__008",
+      "source_file": "serialization_container.cpp",
+      "line": 200,
+      "macro": "TYPED_TEST",
+      "display_name": "SerializeContainerFixedSizeArithmeticTypes.ArithmeticValues",
+      "snippet": ""
+    },
+    {
+      "project": "bitsery",
+      "case_id": "serialization_ext_std_smart_ptr.cpp__L00667__022",
+      "source_file": "serialization_ext_std_smart_ptr.cpp",
+      "line": 667,
+      "macro": "TEST_F",
+      "display_name": "SerializeExtensionStdSmartSharedPtr.FewPtrsAreEmpty",
+      "snippet": ""
+    }
+  ],
+  "paho.mqtt.cpp": [
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_message.cpp__L00207__007",
+      "source_file": "test_message.cpp",
+      "line": 207,
+      "macro": "TEST_CASE",
+      "display_name": "copy constructor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_string_collection.cpp__L00268__012",
+      "source_file": "test_string_collection.cpp",
+      "line": 268,
+      "macro": "TEST_CASE",
+      "display_name": "string_collection push str",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_message.cpp__L00174__006",
+      "source_file": "test_message.cpp",
+      "line": 174,
+      "macro": "TEST_CASE",
+      "display_name": "c struct constructor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_string_collection.cpp__L00378__019",
+      "source_file": "test_string_collection.cpp",
+      "line": 378,
+      "macro": "TEST_CASE",
+      "display_name": "string_collection begin",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00078__004",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 78,
+      "macro": "TEST_CASE",
+      "display_name": "cstr_ctor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_properties.cpp__L00475__014",
+      "source_file": "test_properties.cpp",
+      "line": 475,
+      "macro": "TEST_CASE",
+      "display_name": "properties count and contains",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_subscribe_options.cpp__L00060__002",
+      "source_file": "test_subscribe_options.cpp",
+      "line": 60,
+      "macro": "TEST_CASE",
+      "display_name": "subscribe_options ctor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00102__006",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 102,
+      "macro": "TEST_CASE",
+      "display_name": "ptr_move_ctor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_will_options.cpp__L00148__005",
+      "source_file": "test_will_options.cpp",
+      "line": 148,
+      "macro": "TEST_CASE",
+      "display_name": "will_options string message ctor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_disconnect_options.cpp__L00044__001",
+      "source_file": "test_disconnect_options.cpp",
+      "line": 44,
+      "macro": "TEST_CASE",
+      "display_name": "disconnect_options dflt constructor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00043__001",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 43,
+      "macro": "TEST_CASE",
+      "display_name": "dflt_ctor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00055__002",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 55,
+      "macro": "TEST_CASE",
+      "display_name": "str_copy_ctor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00065__003",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 65,
+      "macro": "TEST_CASE",
+      "display_name": "str_move_ctor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00090__005",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 90,
+      "macro": "TEST_CASE",
+      "display_name": "ptr_copy_ctor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00115__007",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 115,
+      "macro": "TEST_CASE",
+      "display_name": "copy_ctor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00129__008",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 129,
+      "macro": "TEST_CASE",
+      "display_name": "move_ctor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00144__009",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 144,
+      "macro": "TEST_CASE",
+      "display_name": "copy_assignment",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00163__010",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 163,
+      "macro": "TEST_CASE",
+      "display_name": "move_assignment",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00179__011",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 179,
+      "macro": "TEST_CASE",
+      "display_name": "str_copy_assignment",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00211__013",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 211,
+      "macro": "TEST_CASE",
+      "display_name": "cstr_assignment",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00224__014",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 224,
+      "macro": "TEST_CASE",
+      "display_name": "ptr_copy_assignment",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00238__015",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 238,
+      "macro": "TEST_CASE",
+      "display_name": "ptr_move_assignment",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_buffer_ref.cpp__L00253__016",
+      "source_file": "test_buffer_ref.cpp",
+      "line": 253,
+      "macro": "TEST_CASE",
+      "display_name": "reset",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_message.cpp__L00049__001",
+      "source_file": "test_message.cpp",
+      "line": 49,
+      "macro": "TEST_CASE",
+      "display_name": "default constructor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_message.cpp__L00073__002",
+      "source_file": "test_message.cpp",
+      "line": 73,
+      "macro": "TEST_CASE",
+      "display_name": "buf len constructor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_message.cpp__L00096__003",
+      "source_file": "test_message.cpp",
+      "line": 96,
+      "macro": "TEST_CASE",
+      "display_name": "buf constructor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_message.cpp__L00123__004",
+      "source_file": "test_message.cpp",
+      "line": 123,
+      "macro": "TEST_CASE",
+      "display_name": "string constructor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_message.cpp__L00147__005",
+      "source_file": "test_message.cpp",
+      "line": 147,
+      "macro": "TEST_CASE",
+      "display_name": "string qos constructor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_message.cpp__L00244__008",
+      "source_file": "test_message.cpp",
+      "line": 244,
+      "macro": "TEST_CASE",
+      "display_name": "move constructor",
+      "snippet": ""
+    },
+    {
+      "project": "paho.mqtt.cpp",
+      "case_id": "test_message.cpp__L00276__009",
+      "source_file": "test_message.cpp",
+      "line": 276,
+      "macro": "TEST_CASE",
+      "display_name": "copy assignment",
+      "snippet": ""
+    }
+  ],
+  "uriparser": [
+    {
+      "project": "uriparser",
+      "case_id": "SetUserInfo.cpp__L00161__014",
+      "source_file": "SetUserInfo.cpp",
+      "line": 161,
+      "macro": "TEST",
+      "display_name": "SetUserInfo.NonNullValueMakesOwner",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetFragment.cpp__L00152__013",
+      "source_file": "SetFragment.cpp",
+      "line": 152,
+      "macro": "TEST",
+      "display_name": "SetFragment.NullValueLeavesOwnerAtFalse",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "test.cpp__L01382__036",
+      "source_file": "test.cpp",
+      "line": 1382,
+      "macro": "TEST",
+      "display_name": "UriSuite.TestToStringBug1950126",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "test.cpp__L01809__051",
+      "source_file": "test.cpp",
+      "line": 1809,
+      "macro": "TEST",
+      "display_name": "UriSuite.TestQueryStringEndingInEqualSignNonBug32",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetPort.cpp__L00171__014",
+      "source_file": "SetPort.cpp",
+      "line": 171,
+      "macro": "TEST",
+      "display_name": "SetPortText.UriWithoutHostNullTolerated",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "test.cpp__L01800__049",
+      "source_file": "test.cpp",
+      "line": 1800,
+      "macro": "TEST",
+      "display_name": "UriSuite.TestCrashReport2418192",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetHostRegName.cpp__L00239__022",
+      "source_file": "SetHostRegName.cpp",
+      "line": 239,
+      "macro": "TEST",
+      "display_name": "SetHostRegName.NonNullValueAppliedEmpty",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetPath.cpp__L00293__023",
+      "source_file": "SetPath.cpp",
+      "line": 293,
+      "macro": "TEST",
+      "display_name": "SetPath.NonNullValueAppliedTwoSlashesWithoutHostDotInserted",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetUserInfo.cpp__L00098__005",
+      "source_file": "SetUserInfo.cpp",
+      "line": 98,
+      "macro": "TEST",
+      "display_name": "IsWellFormedUserInfo.PercentEncodingWellFormed",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetHostRegName.cpp__L00310__028",
+      "source_file": "SetHostRegName.cpp",
+      "line": 310,
+      "macro": "TEST",
+      "display_name": "SetHostRegName.MalformedValueRejected",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "test.cpp__L02133__063",
+      "source_file": "test.cpp",
+      "line": 2133,
+      "macro": "TEST",
+      "display_name": "UriSuite.TestEqualsAbsolutePathWithoutSchemeWithHost",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "MemoryManagerSuite.cpp__L00417__023",
+      "source_file": "MemoryManagerSuite.cpp",
+      "line": 417,
+      "macro": "TEST",
+      "display_name": "FailingMemoryManagerSuite.NormalizeSyntaxExMmEmptyQuery",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "test.cpp__L01614__041",
+      "source_file": "test.cpp",
+      "line": 1614,
+      "macro": "TEST",
+      "display_name": "UriSuite.TestNormalizeSyntaxComponents",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "MemoryManagerSuite.cpp__L00342__017",
+      "source_file": "MemoryManagerSuite.cpp",
+      "line": 342,
+      "macro": "TEST",
+      "display_name": "FailingMemoryManagerSuite.SetPortTextMm",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetHostRegName.cpp__L00156__014",
+      "source_file": "SetHostRegName.cpp",
+      "line": 156,
+      "macro": "TEST",
+      "display_name": "SetHostRegName.NonNullValueMakesOwner",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetScheme.cpp__L00091__005",
+      "source_file": "SetScheme.cpp",
+      "line": 91,
+      "macro": "TEST",
+      "display_name": "SetScheme.NullUriOnly",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "FourSuite.cpp__L00098__001",
+      "source_file": "FourSuite.cpp",
+      "line": 98,
+      "macro": "TEST",
+      "display_name": "FourSuite.AbsolutizeTestCases",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetFragment.cpp__L00100__005",
+      "source_file": "SetFragment.cpp",
+      "line": 100,
+      "macro": "TEST",
+      "display_name": "IsWellFormedFragment.PercentEncodingWellFormed",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetPath.cpp__L00221__017",
+      "source_file": "SetPath.cpp",
+      "line": 221,
+      "macro": "TEST",
+      "display_name": "SetPath.NonNullValueMakesOwner",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "FourSuite.cpp__L00677__005",
+      "source_file": "FourSuite.cpp",
+      "line": 677,
+      "macro": "TEST",
+      "display_name": "FourSuite.CaseNormalizationTests",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetPath.cpp__L00075__002",
+      "source_file": "SetPath.cpp",
+      "line": 75,
+      "macro": "TEST",
+      "display_name": "IsWellFormedPath.Empty",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetPath.cpp__L00080__003",
+      "source_file": "SetPath.cpp",
+      "line": 80,
+      "macro": "TEST",
+      "display_name": "IsWellFormedPath.NonEmptyWithoutLeadingSlash",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetHostRegName.cpp__L00229__021",
+      "source_file": "SetHostRegName.cpp",
+      "line": 229,
+      "macro": "TEST",
+      "display_name": "SetHostRegName.NullValueAppliedPriorRegName",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetScheme.cpp__L00074__003",
+      "source_file": "SetScheme.cpp",
+      "line": 74,
+      "macro": "TEST",
+      "display_name": "IsWellFormedScheme.AllowedCharacters",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetFragment.cpp__L00176__015",
+      "source_file": "SetFragment.cpp",
+      "line": 176,
+      "macro": "TEST",
+      "display_name": "SetFragment.NullValueApplied",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetHostIp6.cpp__L00143__018",
+      "source_file": "SetHostIp6.cpp",
+      "line": 143,
+      "macro": "TEST",
+      "display_name": "IsWellFormedHostIp6.SingleZipper",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetHostIp4.cpp__L00215__020",
+      "source_file": "SetHostIp4.cpp",
+      "line": 215,
+      "macro": "TEST",
+      "display_name": "SetHostIp4.NullValueAppliedPriorRegName",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetHostIp6.cpp__L00338__039",
+      "source_file": "SetHostIp6.cpp",
+      "line": 338,
+      "macro": "TEST",
+      "display_name": "SetHostIp6.NonNullValueAppliedNonEmptyPriorIpFuture",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "test.cpp__L00874__030",
+      "source_file": "test.cpp",
+      "line": 874,
+      "macro": "TEST",
+      "display_name": "UriSuite.TestUriHostIpFuture",
+      "snippet": ""
+    },
+    {
+      "project": "uriparser",
+      "case_id": "SetHostIpFuture.cpp__L00073__001",
+      "source_file": "SetHostIpFuture.cpp",
+      "line": 73,
+      "macro": "TEST",
+      "display_name": "IsWellFormedHostIpFuture.Null",
+      "snippet": ""
+    }
+  ],
+  "HFSM2": [
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_flat_set.cpp__L00170__006",
+      "source_file": "shared/test_bit_flat_set.cpp",
+      "line": 170,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitFlatSetT<13>.TemplateGet",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_flat_set.cpp__L00150__001",
+      "source_file": "shared/test_bit_flat_set.cpp",
+      "line": 150,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitFlatSetT<13>.DefaultConstruction",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_flat_set.cpp__L00154__002",
+      "source_file": "shared/test_bit_flat_set.cpp",
+      "line": 154,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitFlatSetT<13>.SetAll",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_flat_set.cpp__L00158__003",
+      "source_file": "shared/test_bit_flat_set.cpp",
+      "line": 158,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitFlatSetT<13>.ClearAll",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_flat_set.cpp__L00162__004",
+      "source_file": "shared/test_bit_flat_set.cpp",
+      "line": 162,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitFlatSetT<13>.RuntimeGetSetClear",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_flat_set.cpp__L00166__005",
+      "source_file": "shared/test_bit_flat_set.cpp",
+      "line": 166,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitFlatSetT<13>.RuntimeCrossByteGetSetClear",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_flat_set.cpp__L00174__007",
+      "source_file": "shared/test_bit_flat_set.cpp",
+      "line": 174,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitFlatSetT<13>.OperatorAndAssign",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_flat_set.cpp__L00178__008",
+      "source_file": "shared/test_bit_flat_set.cpp",
+      "line": 178,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitFlatSetT<13>.TrailingBitsMasked",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_flat_set.cpp__L00182__009",
+      "source_file": "shared/test_bit_flat_set.cpp",
+      "line": 182,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitFlatSetT<16>.SetAll",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_flat_set.cpp__L00188__010",
+      "source_file": "shared/test_bit_flat_set.cpp",
+      "line": 188,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitFlatSetT<0>.ZeroCapacity",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_slice_set.cpp__L00196__001",
+      "source_file": "shared/test_bit_slice_set.cpp",
+      "line": 196,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitSliceSetT<24>.DefaultConstruction",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_slice_set.cpp__L00200__002",
+      "source_file": "shared/test_bit_slice_set.cpp",
+      "line": 200,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitSliceSetT<24>.ClearAll",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_slice_set.cpp__L00204__003",
+      "source_file": "shared/test_bit_slice_set.cpp",
+      "line": 204,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitSliceSetT<24>.CompileTimeViews",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_slice_set.cpp__L00208__004",
+      "source_file": "shared/test_bit_slice_set.cpp",
+      "line": 208,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitSliceSetT<24>.ByteAlignedView",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_slice_set.cpp__L00212__005",
+      "source_file": "shared/test_bit_slice_set.cpp",
+      "line": 212,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitSliceSetT<24>.RuntimeViewOffsetSpan",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_slice_set.cpp__L00216__006",
+      "source_file": "shared/test_bit_slice_set.cpp",
+      "line": 216,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitSliceSetT<24>.ViewClearPreservesAdjacentBits",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_slice_set.cpp__L00220__007",
+      "source_file": "shared/test_bit_slice_set.cpp",
+      "line": 220,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitSliceSetT<24>.Inequality",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_slice_set.cpp__L00226__008",
+      "source_file": "shared/test_bit_slice_set.cpp",
+      "line": 226,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitSliceSetT<0>.ZeroCapacity",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_bit_stream.cpp__L00017__001",
+      "source_file": "shared/test_bit_stream.cpp",
+      "line": 17,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.BitStream<>",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "shared_test_random.cpp__L00043__001",
+      "source_file": "shared/test_random.cpp",
+      "line": 43,
+      "macro": "TEST_CASE",
+      "display_name": "Shared.RandomT<>",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "wiki_plans.cpp__L00077__002",
+      "source_file": "wiki_plans.cpp",
+      "line": 77,
+      "macro": "TEST_CASE",
+      "display_name": "Wiki.Plans.Detailed Demo",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "test_query.cpp__L00059__001",
+      "source_file": "test_query.cpp",
+      "line": 59,
+      "macro": "TEST_CASE",
+      "display_name": "FSM.Query",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "reported_test_plan_hierarchy.cpp__L00468__001",
+      "source_file": "reported/test_plan_hierarchy.cpp",
+      "line": 468,
+      "macro": "TEST_CASE",
+      "display_name": "FSM.Plan Hierarchy",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "test_plans_payloads.cpp__L00423__001",
+      "source_file": "test_plans_payloads.cpp",
+      "line": 423,
+      "macro": "TEST_CASE",
+      "display_name": "\"FSM.Plan (payloads",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "test_contexts.cpp__L00143__001",
+      "source_file": "test_contexts.cpp",
+      "line": 143,
+      "macro": "TEST_CASE",
+      "display_name": "FSM.Contexts",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "test_manual_activation.cpp__L00054__001",
+      "source_file": "test_manual_activation.cpp",
+      "line": 54,
+      "macro": "TEST_CASE",
+      "display_name": "FSM.Manual Activation",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "wiki_class_member.cpp__L00067__001",
+      "source_file": "wiki_class_member.cpp",
+      "line": 67,
+      "macro": "TEST_CASE",
+      "display_name": "Wiki.Class Member",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "test_debug.cpp__L00240__001",
+      "source_file": "test_debug.cpp",
+      "line": 240,
+      "macro": "TEST_CASE",
+      "display_name": "FSM.Debug",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "reported_resuming_plan.cpp__L00111__001",
+      "source_file": "reported/resuming_plan.cpp",
+      "line": 111,
+      "macro": "TEST_CASE",
+      "display_name": "FSM.Reported.Resuming Plan",
+      "snippet": ""
+    },
+    {
+      "project": "HFSM2",
+      "case_id": "test_utilize.cpp__L00104__001",
+      "source_file": "test_utilize.cpp",
+      "line": 104,
+      "macro": "TEST_CASE",
+      "display_name": "FSM.Utilize",
+      "snippet": ""
+    }
+  ],
+  "hsmcpp": [
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01262__020",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1262,
+      "macro": "TEST",
+      "display_name": "variant.map",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01216__019",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1216,
+      "macro": "TEST",
+      "display_name": "variant.list",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01289__021",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1289,
+      "macro": "TEST",
+      "display_name": "variant.pair_conversion",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01012__011",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1012,
+      "macro": "TEST",
+      "display_name": "variant.empty",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L00818__004",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 818,
+      "macro": "TEST",
+      "display_name": "variant.copy_constructor",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L00767__001",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 767,
+      "macro": "TEST_P",
+      "display_name": "FixtureVariantAllTypes.constructors",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L00784__002",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 784,
+      "macro": "TEST_P",
+      "display_name": "FixtureVariantAllTypes.make",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L00800__003",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 800,
+      "macro": "TEST_P",
+      "display_name": "FixtureVariantAllTypes.copy",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L00836__005",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 836,
+      "macro": "TEST_P",
+      "display_name": "FixtureVariantAllTypes.move",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L00861__006",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 861,
+      "macro": "TEST",
+      "display_name": "variant.move_ownership",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L00884__007",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 884,
+      "macro": "TEST_P",
+      "display_name": "FixtureVariantAllTypes.assign",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L00902__008",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 902,
+      "macro": "TEST_P",
+      "display_name": "FixtureVariantAllTypes.compare",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L00932__009",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 932,
+      "macro": "TEST",
+      "display_name": "variant.compare_different_types",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L00951__010",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 951,
+      "macro": "TEST",
+      "display_name": "variant.variadic_arguments",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01036__012",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1036,
+      "macro": "TEST",
+      "display_name": "variant.copy_unknown",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01057__013",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1057,
+      "macro": "TEST",
+      "display_name": "variant.compare_self",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01072__014",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1072,
+      "macro": "TEST_P",
+      "display_name": "FixtureVariantTypeConversion.convert",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01090__015",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1090,
+      "macro": "TEST_P",
+      "display_name": "FixtureVariantTypeConversion.convert_invalid_string",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01117__016",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1117,
+      "macro": "TEST_P",
+      "display_name": "FixtureVariantTypeCheck.isXXX",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01143__017",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1143,
+      "macro": "TEST",
+      "display_name": "variant.bytearray",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01170__018",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1170,
+      "macro": "TEST",
+      "display_name": "variant.vector",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01309__022",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1309,
+      "macro": "TEST",
+      "display_name": "variant.pair_constructors",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01342__023",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1342,
+      "macro": "TEST",
+      "display_name": "variant.customtype_copy",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01374__024",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1374,
+      "macro": "TEST",
+      "display_name": "variant.customtype_memory_management",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_20_variant.cpp__L01420__025",
+      "source_file": "testcases/20_variant.cpp",
+      "line": 1420,
+      "macro": "TEST",
+      "display_name": "variant.customtype_move",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_01_states.cpp__L00005__001",
+      "source_file": "testcases/01_states.cpp",
+      "line": 5,
+      "macro": "TEST_F",
+      "display_name": "TrafficLightHsm.initial_state",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_02_substates.cpp__L00508__010",
+      "source_file": "testcases/02_substates.cpp",
+      "line": 508,
+      "macro": "TEST_F",
+      "display_name": "ABCHsm.substate_safe_registration",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_06_dispatchers.cpp__L00280__004",
+      "source_file": "testcases/06_dispatchers.cpp",
+      "line": 280,
+      "macro": "TEST",
+      "display_name": "dispatchers.destroy_without_starting",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_06_dispatchers.cpp__L00312__005",
+      "source_file": "testcases/06_dispatchers.cpp",
+      "line": 312,
+      "macro": "TEST",
+      "display_name": "dispatchers.stop",
+      "snippet": ""
+    },
+    {
+      "project": "hsmcpp",
+      "case_id": "testcases_10_state_actions.cpp__L00021__001",
+      "source_file": "testcases/10_state_actions.cpp",
+      "line": 21,
+      "macro": "TEST_P",
+      "display_name": "ParamFixtureStateActions1.state_actions_simple",
+      "snippet": ""
+    }
+  ],
+  "fkYAML": [
+    {
+      "project": "fkYAML",
+      "case_id": "test_deserializer_class.cpp__L01747__017",
+      "source_file": "test_deserializer_class.cpp",
+      "line": 1747,
+      "macro": "TEST_CASE",
+      "display_name": "Deserializer_FlowSequence",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L00071__007",
+      "source_file": "test_node_class.cpp",
+      "line": 71,
+      "macro": "TEST_CASE",
+      "display_name": "Node_FloatTypeCtor",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L02782__079",
+      "source_file": "test_node_class.cpp",
+      "line": 2782,
+      "macro": "TEST_CASE",
+      "display_name": "Node_HasAnchorName",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_lexical_analyzer_class.cpp__L00846__016",
+      "source_file": "test_lexical_analyzer_class.cpp",
+      "line": 846,
+      "macro": "TEST_CASE",
+      "display_name": "LexicalAnalyzer_UnclosedQuotedString",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_serializer_class.cpp__L00269__014",
+      "source_file": "test_serializer_class.cpp",
+      "line": 269,
+      "macro": "TEST_CASE",
+      "display_name": "Serializer_NodesWithDirectives",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_deserializer_class.cpp__L01911__018",
+      "source_file": "test_deserializer_class.cpp",
+      "line": 1911,
+      "macro": "TEST_CASE",
+      "display_name": "Deserializer_FlowMapping",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L02421__071",
+      "source_file": "test_node_class.cpp",
+      "line": 2421,
+      "macro": "TEST_CASE",
+      "display_name": "Node_Size",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_deserializer_class.cpp__L00013__001",
+      "source_file": "test_deserializer_class.cpp",
+      "line": 13,
+      "macro": "TEST_CASE",
+      "display_name": "Deserializer_EmptyInput",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L04681__089",
+      "source_file": "test_node_class.cpp",
+      "line": 4681,
+      "macro": "TEST_CASE",
+      "display_name": "Node_AsBool",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L04743__090",
+      "source_file": "test_node_class.cpp",
+      "line": 4743,
+      "macro": "TEST_CASE",
+      "display_name": "Node_AsInt",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_tag_resolver_class.cpp__L00013__001",
+      "source_file": "test_tag_resolver_class.cpp",
+      "line": 13,
+      "macro": "TEST_CASE",
+      "display_name": "TagResolver_ResolveTag",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L00037__001",
+      "source_file": "test_node_class.cpp",
+      "line": 37,
+      "macro": "TEST_CASE",
+      "display_name": "Node_DefaultCtor",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L00042__002",
+      "source_file": "test_node_class.cpp",
+      "line": 42,
+      "macro": "TEST_CASE",
+      "display_name": "Node_SequenceTypeCtor",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L00048__003",
+      "source_file": "test_node_class.cpp",
+      "line": 48,
+      "macro": "TEST_CASE",
+      "display_name": "Node_MappingTypeCtor",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L00054__004",
+      "source_file": "test_node_class.cpp",
+      "line": 54,
+      "macro": "TEST_CASE",
+      "display_name": "Node_NullTypeCtor",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L00059__005",
+      "source_file": "test_node_class.cpp",
+      "line": 59,
+      "macro": "TEST_CASE",
+      "display_name": "Node_BooleanTypeCtor",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L00065__006",
+      "source_file": "test_node_class.cpp",
+      "line": 65,
+      "macro": "TEST_CASE",
+      "display_name": "Node_IntegerTypeCtor",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L00077__008",
+      "source_file": "test_node_class.cpp",
+      "line": 77,
+      "macro": "TEST_CASE",
+      "display_name": "Node_StringTypeCtor",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L02022__061",
+      "source_file": "test_node_class.cpp",
+      "line": 2022,
+      "macro": "TEST_CASE",
+      "display_name": "Node_IsSequence",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L02058__062",
+      "source_file": "test_node_class.cpp",
+      "line": 2058,
+      "macro": "TEST_CASE",
+      "display_name": "Node_IsMapping",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L02094__063",
+      "source_file": "test_node_class.cpp",
+      "line": 2094,
+      "macro": "TEST_CASE",
+      "display_name": "Node_IsNull",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_str_view_class.cpp__L00098__008",
+      "source_file": "test_str_view_class.cpp",
+      "line": 98,
+      "macro": "TEST_CASE",
+      "display_name": "StrView_ReverseIterators",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_reverse_iterator_class.cpp__L00382__019",
+      "source_file": "test_reverse_iterator_class.cpp",
+      "line": 382,
+      "macro": "TEST_CASE",
+      "display_name": "ReverseIterator_KeyGetter",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_input_adapter.cpp__L01432__015",
+      "source_file": "test_input_adapter.cpp",
+      "line": 1432,
+      "macro": "TEST_CASE",
+      "display_name": "InputAdapter_GetBufferView_UTF8CharsValidation",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_ordered_map_class.cpp__L00015__001",
+      "source_file": "test_ordered_map_class.cpp",
+      "line": 15,
+      "macro": "TEST_CASE",
+      "display_name": "OrderedMap_DefaultCtor",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L02927__085",
+      "source_file": "test_node_class.cpp",
+      "line": 2927,
+      "macro": "TEST_CASE",
+      "display_name": "Node_GetValue_GetValueInplace",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_deserializer_class.cpp__L00309__010",
+      "source_file": "test_deserializer_class.cpp",
+      "line": 309,
+      "macro": "TEST_CASE",
+      "display_name": "Deserializer_ScalarConversionErrorHandling",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_class.cpp__L00609__018",
+      "source_file": "test_node_class.cpp",
+      "line": 609,
+      "macro": "TEST_CASE",
+      "display_name": "Node_SequenceCopyCtor",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_deserializer_class.cpp__L03097__026",
+      "source_file": "test_deserializer_class.cpp",
+      "line": 3097,
+      "macro": "TEST_CASE",
+      "display_name": "Deserializer_NodeProperties",
+      "snippet": ""
+    },
+    {
+      "project": "fkYAML",
+      "case_id": "test_node_attrs.cpp__L00026__002",
+      "source_file": "test_node_attrs.cpp",
+      "line": 26,
+      "macro": "TEST_CASE",
+      "display_name": "NodeAttrs_ToNodeType",
+      "snippet": ""
+    }
+  ],
+  "csv-parser": [
+    {
+      "project": "csv-parser",
+      "case_id": "test_write_csv.cpp__L00169__004",
+      "source_file": "test_write_csv.cpp",
+      "line": 169,
+      "macro": "TEMPLATE_TEST_CASE",
+      "display_name": "CSV/TSV Writer - operator <<",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00136__015",
+      "source_file": "test_col_names.cpp",
+      "line": 136,
+      "macro": "TEST_CASE",
+      "display_name": "ColNames - case-insensitive get_col_names preserves original casing",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_write_csv.cpp__L00115__002",
+      "source_file": "test_write_csv.cpp",
+      "line": 115,
+      "macro": "TEMPLATE_TEST_CASE",
+      "display_name": "Basic CSV Writing Cases",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00015__001",
+      "source_file": "test_col_names.cpp",
+      "line": 15,
+      "macro": "TEST_CASE",
+      "display_name": "ColNames - empty on construction",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00079__009",
+      "source_file": "test_col_names.cpp",
+      "line": 79,
+      "macro": "TEST_CASE",
+      "display_name": "ColNames - operator[] throws on empty ColNames",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00056__006",
+      "source_file": "test_col_names.cpp",
+      "line": 56,
+      "macro": "TEST_CASE",
+      "display_name": "ColNames - exact policy is case-sensitive",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00049__005",
+      "source_file": "test_col_names.cpp",
+      "line": 49,
+      "macro": "TEST_CASE",
+      "display_name": "\"ColNames - index_of returns CSV_NOT_FOUND for missing column (exact",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00084__010",
+      "source_file": "test_col_names.cpp",
+      "line": 84,
+      "macro": "TEST_CASE",
+      "display_name": "ColNames - set_col_names replaces existing names",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_csv_delimiter.cpp__L00013__002",
+      "source_file": "test_csv_delimiter.cpp",
+      "line": 13,
+      "macro": "TEST_CASE",
+      "display_name": "Test delim from string",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00021__002",
+      "source_file": "test_col_names.cpp",
+      "line": 21,
+      "macro": "TEST_CASE",
+      "display_name": "ColNames - set and get column names",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00035__003",
+      "source_file": "test_col_names.cpp",
+      "line": 35,
+      "macro": "TEST_CASE",
+      "display_name": "ColNames - constructor with names",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00041__004",
+      "source_file": "test_col_names.cpp",
+      "line": 41,
+      "macro": "TEST_CASE",
+      "display_name": "\"ColNames - index_of (exact policy",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00065__007",
+      "source_file": "test_col_names.cpp",
+      "line": 65,
+      "macro": "TEST_CASE",
+      "display_name": "ColNames - operator[] by index",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00073__008",
+      "source_file": "test_col_names.cpp",
+      "line": 73,
+      "macro": "TEST_CASE",
+      "display_name": "ColNames - operator[] throws on out-of-bounds",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00097__011",
+      "source_file": "test_col_names.cpp",
+      "line": 97,
+      "macro": "TEST_CASE",
+      "display_name": "ColNames - case-insensitive index_of: lowercase query",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00107__012",
+      "source_file": "test_col_names.cpp",
+      "line": 107,
+      "macro": "TEST_CASE",
+      "display_name": "ColNames - case-insensitive index_of: uppercase query",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00117__013",
+      "source_file": "test_col_names.cpp",
+      "line": 117,
+      "macro": "TEST_CASE",
+      "display_name": "ColNames - case-insensitive index_of: exact query still works",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00127__014",
+      "source_file": "test_col_names.cpp",
+      "line": 127,
+      "macro": "TEST_CASE",
+      "display_name": "ColNames - case-insensitive missing column returns CSV_NOT_FOUND",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_col_names.cpp__L00149__016",
+      "source_file": "test_col_names.cpp",
+      "line": 149,
+      "macro": "TEST_CASE",
+      "display_name": "ColNames - case-insensitive operator[] preserves original casing",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_csv_field_array.cpp__L00072__004",
+      "source_file": "test_csv_field_array.cpp",
+      "line": 72,
+      "macro": "TEST_CASE",
+      "display_name": "RawCSVFieldList move keeps allocated field blocks stable",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_data_frame_etl.cpp__L00430__009",
+      "source_file": "test_data_frame_etl.cpp",
+      "line": 430,
+      "macro": "TEST_CASE",
+      "display_name": "DataFrame ETL: column_parallel_apply validates state count",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_read_csv.cpp__L00639__021",
+      "source_file": "test_read_csv.cpp",
+      "line": 639,
+      "macro": "TEST_CASE",
+      "display_name": "Comments in Header Regression",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_data_frame.cpp__L00577__020",
+      "source_file": "test_data_frame.cpp",
+      "line": 577,
+      "macro": "TEST_CASE",
+      "display_name": "DataFrame: cell assignment overwrites previous edit",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_guess_csv.cpp__L00025__002",
+      "source_file": "test_guess_csv.cpp",
+      "line": 25,
+      "macro": "TEST_CASE",
+      "display_name": "\"guess_delim(",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_csv_row.cpp__L00008__001",
+      "source_file": "test_csv_row.cpp",
+      "line": 8,
+      "macro": "TEST_CASE",
+      "display_name": "CSVRow Test",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_read_csv_file.cpp__L00095__004",
+      "source_file": "test_read_csv_file.cpp",
+      "line": 95,
+      "macro": "TEST_CASE",
+      "display_name": "Non-Existent CSV",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_csv_format.cpp__L00122__003",
+      "source_file": "test_csv_format.cpp",
+      "line": 122,
+      "macro": "TEST_CASE",
+      "display_name": "CSVFormat - speculative parallel parsing options",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_read_csv.cpp__L00055__003",
+      "source_file": "test_read_csv.cpp",
+      "line": 55,
+      "macro": "TEST_CASE",
+      "display_name": "Assert UTF-8 Handling Works",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_csv_iterator.cpp__L00093__002",
+      "source_file": "test_csv_iterator.cpp",
+      "line": 93,
+      "macro": "TEST_CASE",
+      "display_name": "Basic CSVReader Iterator Test",
+      "snippet": ""
+    },
+    {
+      "project": "csv-parser",
+      "case_id": "test_csv_field.cpp__L00186__008",
+      "source_file": "test_csv_field.cpp",
+      "line": 186,
+      "macro": "TEMPLATE_TEST_CASE",
+      "display_name": "\"CSVField get<>(",
+      "snippet": ""
+    }
+  ]
+}

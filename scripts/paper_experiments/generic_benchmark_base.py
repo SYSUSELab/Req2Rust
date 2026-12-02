@@ -18,15 +18,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 PROJECTS = ["bitsery", "paho.mqtt.cpp", "uriparser", "HFSM2", "hsmcpp", "fkYAML", "csv-parser"]
 
-SOURCE_ROOTS = {
-    "bitsery": REPO_ROOT / "benchmarks/cpp_projects/bitsery/tests",
-    "paho.mqtt.cpp": REPO_ROOT / "benchmarks/cpp_projects/paho.mqtt.cpp/test/unit",
-    "uriparser": REPO_ROOT / "benchmarks/cpp_projects/uriparser/test",
-    "HFSM2": REPO_ROOT / "benchmarks/cpp_projects/HFSM2/test",
-    "hsmcpp": REPO_ROOT / "benchmarks/cpp_projects/hsmcpp/tests",
-    "fkYAML": REPO_ROOT / "benchmarks/cpp_projects/fkYAML/tests/unit_test",
-    "csv-parser": REPO_ROOT / "benchmarks/cpp_projects/csv-parser/tests",
-}
+CASE_METADATA_PATH = Path(__file__).resolve().parent / "rq1_case_metadata.json"
+
+SOURCE_ROOTS: dict[str, str | Path] = {project: "" for project in PROJECTS}
 
 OUR_CRATES = {
     project: REPO_ROOT / "results/translated_crates/rq1/ours" / project
@@ -145,8 +139,16 @@ def first_macro_arg(args: str) -> str:
 
 
 def extract_source_cases(project: str) -> list[SourceCase]:
-    """从 upstream 测试源提取 framework case。"""
-    root = SOURCE_ROOTS[project]
+    """加载项目的评测用例元信息；若配置了本地源码目录则回退为扫描提取。"""
+    raw_root = SOURCE_ROOTS.get(project, "")
+    root = Path(raw_root) if raw_root else None
+    if root is None or not root.is_dir():
+        if not CASE_METADATA_PATH.is_file():
+            raise FileNotFoundError(f"未找到内置评测用例元信息文件: {CASE_METADATA_PATH}")
+        payload = read_json(CASE_METADATA_PATH)
+        if project not in payload:
+            raise KeyError(f"内置评测用例元信息缺少项目: {project}")
+        return [SourceCase(**item) for item in payload[project]]
     cases: list[SourceCase] = []
     for path in sorted(root.rglob("*.cpp")):
         text = path.read_text(errors="ignore")

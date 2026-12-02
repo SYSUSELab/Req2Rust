@@ -19,6 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_DIR = Path(__file__).resolve().parent
 SELECTED_SCRIPT = SCRIPT_DIR / "run_rq1_generic_evaluation.py"
 QUALITY_SCRIPT = SCRIPT_DIR / "compute_rust_project_quality_metrics.py"
+BUNDLED_PROJECT_METRICS = REPO_ROOT / "results/rq3_ablation/ablation_project_metrics.csv"
 
 DEFAULT_OUTPUT_DIR = (
     REPO_ROOT
@@ -426,37 +427,80 @@ def write_summary_csv(path: Path, rows: list[dict[str, Any]]) -> None:
 
 def build_condition_specs(args: argparse.Namespace) -> list[ConditionSpec]:
     """构造四种实验条件。"""
+    full_summary = args.full_test_summary or DEFAULT_FULL_TEST_SUMMARY
+    no_semantic_summary = args.no_semantic_summary or DEFAULT_NO_SEMANTIC_SUMMARY
+    no_unsafe_summary = args.no_unsafe_summary or DEFAULT_NO_UNSAFE_SUMMARY
+    initial_summary = args.initial_summary or DEFAULT_INITIAL_SUMMARY
     specs = [
-        ConditionSpec("full", "rq1_full", args.full_test_summary, full_roots_from_rq1_runner()),
+        ConditionSpec("full", "rq1_full", full_summary, full_roots_from_rq1_runner()),
         ConditionSpec(
             "no_semantic_gate",
             "postrepair_ablation_no_semantic_gate",
-            args.no_semantic_summary,
-            roots_from_agentic_summary(args.no_semantic_summary),
+            no_semantic_summary,
+            roots_from_agentic_summary(no_semantic_summary),
         ),
         ConditionSpec(
             "no_unsafe_gate",
             "restored_before_unsafe_gate",
-            args.no_unsafe_summary,
-            roots_from_restored_summary(args.no_unsafe_summary),
+            no_unsafe_summary,
+            roots_from_restored_summary(no_unsafe_summary),
         ),
         ConditionSpec(
             "initial_rust",
             "reconstructed_initial_rust",
-            args.initial_summary,
-            roots_from_initial_reuse_summary(args.initial_summary),
+            initial_summary,
+            roots_from_initial_reuse_summary(initial_summary),
         ),
     ]
     for spec in specs:
         validate_crate_roots(spec.condition, spec.crate_roots)
+    if not args.rerun_full_tests and not full_summary.is_file():
+        raise FileNotFoundError(f"full test summary not found: {full_summary}")
     return specs
+
+
+def load_bundled_project_rows() -> dict[str, list[dict[str, Any]]]:
+    """读取公开归档的项目级指标，不访问其中记录的历史路径。"""
+    rows_by_condition: dict[str, list[dict[str, Any]]] = {
+        condition: [] for condition in ("full", "no_semantic_gate", "no_unsafe_gate", "initial_rust")
+    }
+    with BUNDLED_PROJECT_METRICS.open(encoding="utf-8", newline="") as handle:
+        for raw_row in csv.DictReader(handle):
+            row: dict[str, Any] = dict(raw_row)
+            row["compiled"] = {"True": True, "False": False}[row["compiled"]]
+            for column in (
+                "cargo_check_returncode", "tests_total", "tests_passed", "adapted_cases",
+                "missing_probe", "unsafe_total_lines", "total_lines", "code_lines",
+            ):
+                row[column] = int(row[column])
+            for column in ("test_pass_rate", "unsafe_total_ratio"):
+                row[column] = float(row[column])
+            rows_by_condition[row["condition"]].append(row)
+    for condition, rows in rows_by_condition.items():
+        if sorted(row["project"] for row in rows) != sorted(PROJECTS):
+            raise ValueError(f"{BUNDLED_PROJECT_METRICS}: invalid project coverage for {condition}")
+    return rows_by_condition
 
 
 def run_summary(args: argparse.Namespace) -> dict[str, Any]:
     """执行完整汇总流程。"""
     output_dir = args.output_dir.resolve()
-    output_dir.mkdir(parents=True, exist_ok=True)
-    specs = build_condition_specs(args)
+    try:
+        specs = build_condition_specs(args)
+    except FileNotFoundError as exc:
+        if args.rerun_full_tests or any((
+            args.full_test_summary, args.no_semantic_summary, args.no_unsafe_summary, args.initial_summary,
+        )):
+            raise
+        print(f"[ablation-metrics] archive unavailable ({exc}); using {BUNDLED_PROJECT_METRICS}")
+        bundled_rows = load_bundled_project_rows()
+        write_json(output_dir / "input_manifest.json", {"bundled_project_metrics_csv": str(BUNDLED_PROJECT_METRICS)})
+        return write_summary_outputs(
+            output_dir,
+            [row for rows in bundled_rows.values() for row in rows],
+            [aggregate_condition_rows(condition, rows) for condition, rows in bundled_rows.items()],
+            {},
+        )
     write_json(
         output_dir / "input_manifest.json",
         {
@@ -470,7 +514,7 @@ def run_summary(args: argparse.Namespace) -> dict[str, Any]:
                 }
                 for spec in specs
             ],
-            "full_test_summary": str(args.full_test_summary.resolve()),
+            "full_test_summary": str(specs[0].source_summary.resolve()),
             "strict_summary": str(args.strict_summary.resolve()),
         },
     )
@@ -487,7 +531,7 @@ def run_summary(args: argparse.Namespace) -> dict[str, Any]:
         )
         compiled_by_project = {row["project"]: bool(row["compiled"]) for row in quality_rows}
         if spec.condition == "full" and not args.rerun_full_tests:
-            test_summary = load_full_test_summary(spec.condition, args.full_test_summary, output_dir)
+            test_summary = load_full_test_summary(spec.condition, spec.source_summary, output_dir)
         else:
             test_summary = run_selected_tests_for_condition(
                 spec.condition,
@@ -510,12 +554,21 @@ def run_summary(args: argparse.Namespace) -> dict[str, Any]:
             "test_summary": test_summary,
             "summary": summary_rows[-1],
         }
-        print(
-            f"[summary][{spec.condition}] tests={summary_rows[-1]['tests_passed']}/"
-            f"{summary_rows[-1]['tests_total']} compiled={summary_rows[-1]['compiled_projects']}/"
-            f"{summary_rows[-1]['projects_total']} unsafe={summary_rows[-1]['unsafe_total_ratio']:.6f}"
-        )
+    return write_summary_outputs(output_dir, all_project_rows, summary_rows, details)
 
+
+def write_summary_outputs(
+    output_dir: Path,
+    all_project_rows: list[dict[str, Any]],
+    summary_rows: list[dict[str, Any]],
+    details: dict[str, Any],
+) -> dict[str, Any]:
+    """统一写出重跑或公开归档的汇总结果。"""
+    for row in summary_rows:
+        print(
+            f"[summary][{row['condition']}] tests={row['tests_passed']}/{row['tests_total']} "
+            f"compiled={row['compiled_projects']}/{row['projects_total']} unsafe={row['unsafe_total_ratio']:.6f}"
+        )
     write_project_csv(output_dir / "ablation_project_metrics.csv", all_project_rows)
     write_summary_csv(output_dir / "ablation_summary_metrics.csv", summary_rows)
     payload = {
@@ -536,10 +589,10 @@ def parse_args() -> argparse.Namespace:
     """解析命令行参数。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
-    parser.add_argument("--full-test-summary", type=Path, default=DEFAULT_FULL_TEST_SUMMARY)
-    parser.add_argument("--no-semantic-summary", type=Path, default=DEFAULT_NO_SEMANTIC_SUMMARY)
-    parser.add_argument("--no-unsafe-summary", type=Path, default=DEFAULT_NO_UNSAFE_SUMMARY)
-    parser.add_argument("--initial-summary", type=Path, default=DEFAULT_INITIAL_SUMMARY)
+    parser.add_argument("--full-test-summary", type=Path)
+    parser.add_argument("--no-semantic-summary", type=Path)
+    parser.add_argument("--no-unsafe-summary", type=Path)
+    parser.add_argument("--initial-summary", type=Path)
     parser.add_argument("--strict-summary", type=Path, default=SELECTED.STRICT_FINAL_SUMMARY)
     parser.add_argument("--cargo-timeout", type=int, default=180)
     parser.add_argument("--probe-timeout", type=int, default=120)

@@ -71,8 +71,13 @@ def rust_ident(value: str) -> str:
 
 
 def source_excerpt(project: str, source_file: str, line: int, radius: int = 10) -> str:
-    """截取 C++ 源码证据。"""
-    path = SOURCE_ROOTS[project] / source_file
+    """若配置了本地源码目录则截取上下文，否则返回空串。"""
+    raw_root = SOURCE_ROOTS.get(project, "")
+    if not raw_root:
+        return ""
+    path = Path(raw_root) / source_file
+    if not path.is_file():
+        return ""
     lines = path.read_text(errors="ignore").splitlines()
     start = max(1, line - radius)
     end = min(len(lines), line + radius)
